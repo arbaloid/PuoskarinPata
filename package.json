@@ -1,0 +1,10 @@
+{
+  "name": "puoskarin-pata-verkkopeli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selainpeli verkossa 2–4 pelaajalle",
+  "main": "server.js",
+  "type": "commonjs",
+  "engines": { "node": ">=22 <25" },
+  "scripts": { "start": "node server.js", "test": "node --test" }
+}
