@@ -1,0 +1,982 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Puoskarin pata</title>
+<meta name="claude:search" content="Suomenkielinen pussinrakennuslautapeli selaimessa. Nosta ainesosia pussista pataan, varo räjähdystä ja osta uusia merkkejä. 2-4 pelaajaa samalla laitteella ihmisiä tai botteja vastaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Asettelu: yläpalkki, vasemmalla pata + toimintonapit, oikealla pelaajat, pussi ja loki */
+:root{--bg:#f3efe4;--panel:#fffdf7;--ink:#22201c;--mut:#6b6558;--line:#d9d0ba;--acc:#7a3e8e;--accink:#fff;--pot:#b96a3c;--brew:#a9d9c4;--space:#d6f0e3;--danger:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17151b;--panel:#211e27;--ink:#efeae0;--mut:#a9a2b3;--line:#3a3544;--acc:#b47ccc;--accink:#1b1020;--pot:#8a4a28;--brew:#2f6a57;--space:#cfeadd;--danger:#ff7a70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17151b;--panel:#211e27;--ink:#efeae0;--mut:#a9a2b3;--line:#3a3544;--acc:#b47ccc;--accink:#1b1020;--pot:#8a4a28;--brew:#2f6a57;--space:#cfeadd;--danger:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 24px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 8px}
+h1{font-size:26px}h2{font-size:20px}h3{font-size:16px}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.top h1{margin-right:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:761px){.cols .stack>.actions{order:-1}.cols .stack>.cardline{order:-2}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.actions{max-height:55vh;overflow:auto;position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;box-shadow:0 -6px 16px #0003}}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mut{color:var(--mut);font-size:13px}
+.potcanvas>svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-variant-numeric:tabular-nums}
+.stats b{font-size:17px}
+.danger{color:var(--danger);font-weight:700}
+.chip{position:relative;display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid #0006;flex:none}
+.chip>svg{position:absolute;left:15%;top:12%;width:66%;height:66%}
+.val{position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#fff;color:#111;border:1px solid #000;font:800 11px/15px Inter,system-ui,sans-serif;text-align:center}
+.white{background:#f4f4ee;color:#222}.orange{background:#ef8a1d;color:#1c1100}.green{background:#3f9d3a;color:#fff}.blue{background:#2675c9;color:#fff}.red{background:#cf3026;color:#fff}.yellow{background:#f4cc2b;color:#241c00}.purple{background:#8a45ad;color:#fff}.black{background:#22222a;color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{display:flex;align-items:center;gap:8px;text-align:left}
+.plist button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;margin-bottom:6px}
+.plist button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.log{max-height:200px;overflow:auto;font-size:13px;color:var(--mut)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.shop button{display:flex;gap:8px;align-items:center;padding:8px}
+.shop button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20;padding:max(12px,env(safe-area-inset-top,0px)) 12px}
+.modal{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:100%;overflow:auto}
+.modal.big{width:min(1100px,100%)}
+.fcard{border:3px solid;border-radius:12px;padding:18px;text-align:center;margin-bottom:14px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.setup{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.prow{display:flex;gap:8px;margin-bottom:8px}.prow input{flex:1;min-width:0}
+.series{display:grid;grid-template-columns:110px 130px minmax(0,1fr);gap:8px 10px;align-items:center}
+@media(max-width:560px){.series{grid-template-columns:100px minmax(0,1fr)}.series .mut{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.newchip{animation:drop .35s ease-out}@keyframes drop{from{opacity:.2;transform:translateY(-14px)}}}
+.brow{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px}
+.bname{min-width:0;overflow-wrap:anywhere}.bst{margin-left:auto}
+.ready{color:#2f9e57;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.reveal{animation:drop .35s ease-out}}
+.tubes{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+.tube{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:4px 4px 14px 14px;padding:4px 0;min-height:76px;min-width:0}
+.tb{height:24px;display:flex;align-items:center}.tube .chip{width:22px;height:22px}.tube .val{width:13px;height:13px;font-size:9px;line-height:11px}
+.vpi{background:#f0dcae;color:#3a2b05;border-radius:3px;padding:0 5px;font-weight:700}.rubyi{width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block}
+.tdots{display:flex;flex-direction:column;gap:2px}
+.pdot{width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#tip{position:fixed;z-index:30;max-width:min(300px,calc(100vw - 16px));background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px #0005;pointer-events:none}
+#tip hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.shop button[aria-disabled="true"]{opacity:.4;cursor:default}
+
+/* Usean padan näkymä ja tilastot */
+.wrap.allpots{max-width:1600px}
+.pots{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.pots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pots .potbox{min-width:0;padding:10px}
+.pots.multi .potcanvas>svg{max-height:34vh}
+.pots.three .potcanvas>svg{max-height:24vh}
+.pots.four .potcanvas>svg{max-height:32vh}
+
+@media(max-width:760px){.pots.multi .potcanvas>svg{max-height:40vh}.pots.four .potcanvas>svg{max-height:28vh}}
+.pots.four .stats{gap:4px 10px;font-size:12px}
+.pots.four .stats b{font-size:14px}
+.pots.four h2{font-size:17px}
+.potbox.current{box-shadow:inset 0 0 0 1px var(--acc)}
+[data-tip]{cursor:help}
+.bagchip{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:6px}
+.bagchip:hover,.bagchip:focus-visible{background:var(--bg)}
+.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.stockitem{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.stockitem.soldout{opacity:.55}
+.stockitem .mut{display:block}
+.resultsection{margin-top:22px}
+.resultsection h3{margin-bottom:8px}
+.results td:not(:first-child),.results th:not(:first-child){text-align:right}
+.results th:first-child,.results td:first-child{text-align:left}
+.results tr.total{font-weight:700;background:var(--bg)}
+.results td:first-child .chip{width:26px;height:26px;vertical-align:middle;margin-right:8px}
+.resultnote{border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:6px}
+@media(max-width:550px){.pots.four .potbox{padding:5px}.pots.four .stats{font-size:11px;gap:3px 6px}.pots.four .stats b{font-size:12px}.pots.four h2{font-size:14px}.results td,.results th{padding:5px}}
+
+/* Padan tilatiedot: koko laudan levyinen pata, ruutu ylhäällä ja pullo alaoikealla. */
+.potbox{display:block;position:relative;container-type:inline-size}
+.potstage{position:relative;min-width:0;width:100%;isolation:isolate}
+.potstage>.pothead,.potstage>.potscore,.potstage>.flaskrail,.potstage>.potfoot{position:absolute;z-index:2}
+.potstage>.pothead{top:0;left:0;max-width:37%;align-items:flex-start}
+.potstage>.potscore{top:0;right:0}
+.potstage>.flaskrail{bottom:0;right:0}
+.potstage>.potfoot{bottom:0;left:0;max-width:31%}
+.potstage .pothead-title{display:block;max-width:100%}
+.potstage .pothead-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{display:block;font-size:12px}
+.potstage .pothead .row{gap:4px}
+.potstage .potscore{max-width:85px}
+.potstage .potscore>svg{width:60px;height:60px}
+.potstage .flaskrail{width:58px}
+.potextra{margin-top:5px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.potstage.crowded>.potfoot{display:none}
+.potextra.rubyoverflow{display:block}
+.potextra.rubyoverflow .ruby-display{max-width:100%}
+@container(max-width:520px){
+ .potstage .pothead h2{font-size:17px}
+ .potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{font-size:10px}
+ .potstage .bombstat{font-size:16px;gap:4px}
+ .potstage .bombstat .chip{width:26px;height:26px}
+ .potstage .potscore{max-width:60px}
+ .potstage .potscore .mut{font-size:11px}
+ .potstage .potscore>svg{width:48px;height:48px}
+ .potstage .flaskrail{width:45px;padding:2px}
+ .potstage .ruby-stack{font-size:13px}
+ .potstage .ruby-count{font-size:12px}
+ .potstage .ruby-count b{font-size:14px}
+}
+@container(max-width:330px){
+ .potstage{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head score" "canvas canvas" "foot flask";gap:2px 6px}
+ .potstage>.pothead,.potstage>.potscore,.potstage>.flaskrail,.potstage>.potfoot{position:static;max-width:none;min-width:0}
+ .potstage>.pothead{grid-area:head}
+ .potstage>.potscore{grid-area:score;max-width:52px;justify-self:end}
+ .potstage>.potscore>svg{width:38px;height:38px}
+ .potstage>.potcanvas{grid-area:canvas;width:100%}
+ .potstage>.flaskrail{grid-area:flask;width:38px;align-self:end}
+ .potstage>.potfoot{grid-area:foot;align-self:end}
+ .potstage .pothead h2{white-space:normal;font-size:14px}
+ .potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{font-size:10px}
+ .potstage .bombstat{font-size:13px}
+ .potstage .bombstat .chip{width:22px;height:22px}
+}
+
+.pothead{grid-area:head;min-width:0;display:flex;flex-direction:column;gap:6px;align-self:start}
+.pothead h2{margin:0;overflow-wrap:anywhere}
+.pothead-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bombstat{display:inline-flex;align-items:center;gap:7px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.bombstat .chip{width:32px;height:32px}
+.potscore{grid-area:score;display:flex;flex-direction:column;align-items:center;justify-self:end;text-align:center;gap:2px;max-width:90px;line-height:1.15}
+.potscore .mut{font-weight:600}
+.potscore>svg{width:64px;height:64px;display:block;flex:none}
+.potcanvas{grid-area:canvas;min-width:0;width:100%;align-self:center;justify-self:stretch}
+.flaskrail{grid-area:flask;align-self:end;justify-self:end;display:flex;justify-content:center;align-items:center;width:64px;border-radius:12px;padding:4px}
+.flaskrail>svg{width:100%;max-width:60px;height:auto;display:block}
+.potfoot{grid-area:foot;min-width:0;align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ruby-display{max-width:100%;min-width:0}
+.ruby-stack{display:flex;flex-wrap:wrap;align-items:center;padding:3px .63em 3px 1px;max-width:100%;font-size:15px;row-gap:4px}
+.ruby-gem{display:block;flex:0 0 2.1em;width:2.1em;height:2.1em;margin-inline-end:-.63em;transform:rotate(var(--tilt));transform-origin:center}
+.ruby-gem>.rubyi{display:block;width:100%;height:100%}
+.ruby-count{font-variant-numeric:tabular-nums;line-height:1.3}
+.ruby-count b{font-size:17px}
+.pots.four .ruby-count{font-size:12px}
+.pots.four .ruby-count b{font-size:14px}
+.potfoot .row{margin-top:5px}
+.stopmark{font-weight:700;color:var(--mut);font-size:13px}
+.plist .seat-info{flex:1;min-width:0}
+.plist .seat-name{font-weight:600;overflow-wrap:anywhere}
+.plist .seat-star{color:#d9a400;font-size:1.1em;margin-left:4px;white-space:nowrap}
+.plist .seat-score{flex:none;white-space:nowrap;align-self:center;font-variant-numeric:tabular-nums}
+.plist button[data-view]{padding:6px 10px;margin-bottom:4px;min-height:36px}
+.plist button[data-view]:last-child{margin-bottom:0}
+.plist button[data-act="allpots"]{width:auto;margin:0;min-height:34px;padding:5px 8px;font-size:13px}
+
+.pots.four .bombstat{font-size:15px;gap:4px}
+.pots.four .bombstat .chip{width:25px;height:25px}
+.pots.four .potscore>svg{width:51px;height:51px}
+.pots.four .potscore{max-width:64px}
+.pots.four .potscore .mut{font-size:11px}
+.pots.four .flaskrail{width:47px;padding:2px}
+@media(max-width:550px){
+ .pots.four .potbox{gap:4px}
+ .pots.four .potscore>svg{width:39px;height:39px}
+ .pots.four .potscore{max-width:46px}
+ .pots.four .flaskrail{width:35px;padding:1px}
+ .pots.four .bombstat{font-size:13px}
+ .pots.four .bombstat .chip{width:22px;height:22px}
+ .pots.four .pothead-title .mut,.pots.four .stopmark{font-size:10px}
+ .pots.four .pothead{gap:3px}
+ .plist .seat-score{font-size:12px}
+}
+</style>
+<div id="app"></div><div id="modal"></div><div id="tip" role="tooltip" hidden></div>
+<script>
+/* ===== Säännöt ja botit (ei näkymää) ===== */
+const COLORS=['white','orange','green','blue','red','yellow','purple','black'];
+const FI={white:'valkoinen',orange:'oranssi',green:'vihreä',blue:'sininen',red:'punainen',yellow:'keltainen',purple:'violetti',black:'musta'};
+const SUPPLY={white:{1:20,2:8,3:4},orange:{1:20},green:{1:15,2:10,4:13},blue:{1:14,2:10,4:10},red:{1:12,2:8,4:10},yellow:{1:13,2:6,4:10},purple:{1:15},black:{1:18}};
+const PRICE={green:[[4,8,14],[6,11,18],[6,11,21],[4,8,14]],blue:[[5,10,19],[5,10,19],[4,8,14],[5,10,19]],red:[[6,10,16],[4,8,14],[5,9,15],[7,11,17]],yellow:[[8,12,18],[9,13,19],[8,12,18],[8,12,18]],purple:[[9],[12],[10],[11]],orange:[[3]],black:[[10]]};
+const BOOK={
+ green:['Rubiini jokaisesta vihreästä, joka on viimeinen tai toiseksi viimeinen merkki.','Viimeinen/toiseksi viimeinen vihreä antaa merkin pussiin: 1 → oranssi, 2 → sininen tai punainen, 4 → keltainen tai violetti (1-merkki).','Jos valkoisten summa on tasan 7, viimeinen merkki liikkuu vihreiden arvojen summan verran eteenpäin.','Jokaisesta viimeisestä/toiseksi viimeisestä vihreästä voit maksaa rubiinin ja siirtää pisaraa 1.'],
+ blue:['Nosta 1/2/4 merkkiä, voit laittaa yhden niistä pataan.','Jos pata räjähtää seuraavan 1/2/4 merkin aikana, saat sekä pisteet että ostorahan (ei noppaa).','Rubiiniruutuun asetettu sininen antaa heti 1 rubiinin.','Rubiiniruutuun asetettu sininen antaa heti 1/2/4 voittopistettä.'],
+ red:['Padassa 1–2 oranssia: +1 ruutu. Vähintään 3 oranssia: +2 ruutua.','Punainen odottaa padan vieressä. Lopetettuasi voit laittaa sen pataan tai säästää.','Jos edellinen merkki on valkoinen, punainen liikkuu lisäksi sen arvon verran.','Kun padassa on punainen, myöhemmät valkoiset 1-merkit liikkuvat 2 ruutua.'],
+ yellow:['Heti valkoisen jälkeen: voit palauttaa sen valkoisen pussiin.','Seuraava merkki liikkuu kaksi kertaa arvonsa verran.','1. keltainen nostaa räjähdysrajan 8:aan, 3. keltainen 9:ään.','1./2./3. keltainen liikkuu 1/2/3 lisäruutua.'],
+ purple:['1 violetti: 1 p. 2: 1 p + rubiini. 3+: 2 p + pisara 1.','Vaihda 1/2/3 violettia palkintoon (merkkejä, pisteitä, rubiineja, pisaraa).','Jokainen violetti antaa ruutunsa mukaan: 10+ = 1 p, 20+ = 2 p, 30+ = 3 p.','Vaihda padan merkki arvokkaampaan: 1 violetti 1→2, 2 violettia 2→4, 3+ violettia 1→4.']
+};
+const CARDS=[null,
+ ['P','Heitä noppaa','Jokainen heittää bonusnoppaa kerran.'],
+ ['B','Toinen mahdollisuus','Viiden ensimmäisen merkin jälkeen voit aloittaa kierroksen alusta (kerran).'],
+ ['B','Kurpitsajuhlat','Jokainen oranssi liikkuu 1 lisäruudun.'],
+ ['P','Valitse vain yksi','Musta merkki, mikä tahansa 2-merkki tai 3 rubiinia.'],
+ ['P','Valitse viisaasti','Siirrä pisaraa 2 ruutua tai ota violetti merkki.'],
+ ['P','Tilaisuuden hetki','Nosta 4 merkkiä, voit vaihtaa yhden seuraavaksi suurempaan. Jos mikään ei käy, saat vihreän 1.'],
+ ['P','Vähemmän on enemmän','Kaikki nostavat 5 merkkiä. Pienin summa saa sinisen 2, muut rubiinin.'],
+ ['B','Erityisen kirkas','Rubiinipisteytysruudusta saat yhden lisärubiinin.'],
+ ['B','Voimakas ainesosa','Ilman räjähdystä lopettaneet nostavat 5 merkkiä ja voivat laittaa yhden pataan.'],
+ ['B','Onnenpekka','Rubiinipisteytysruudusta +2 voittopistettä, räjähtäneellekin.'],
+ ['B','Pata on täynnä','Bonusnoppaa heittävä heittää kahdesti.'],
+ ['B','Ylellistä elämää','Valkoisten raja on 9.'],
+ ['P','Pata täyttyy','Jokaisen pisara siirtyy 1 ruudun.'],
+ ['P','Aloittelijan bonus','Vähiten pisteitä kerännyt saa vihreän 1.'],
+ ['P','Rotat ovat ystäviäsi','Ota 4-merkki tai 1 piste jokaisesta tämän kierroksen rotanhännästä.'],
+ ['P','Juuri ajoissa','4 voittopistettä tai poista pussista yksi valkoinen 1 pysyvästi.'],
+ ['P','Hyväntekeväisyys','Vähiten rubiineja omistava saa rubiinin.'],
+ ['B','Hyvin sekoitettu','Voit palauttaa ensimmäisen nostamasi valkoisen pussiin.']
+];
+/* Padan ruudut: [ostoraha, pisteet, rubiini] spiraalin järjestyksessä */
+const SPACES=("0 0|1 0|2 0|3 0|4 0|5 0r|6 1|7 1|8 1|9 1r|10 2|11 2|12 2|13 2r|14 3|15 3|15 3r|16 3|16 4|17 4|17 4r|18 4|18 5|19 5|19 5r|20 5|20 6|21 6|21 6r|22 7|22 7r|23 7|23 8|24 8|24 8r|25 9|25 9r|26 9|26 10|27 10|27 10r|28 11|28 11r|29 11|29 12|30 12|30 12r|31 12|31 13|32 13|32 13r|33 14|33 14r|35 15").split('|').map(s=>{const[m,v]=s.split(' ');return[+m,parseInt(v),v.endsWith('r')]});
+const LAST=SPACES.length-1, MAXCHIP=LAST-1;
+const TAILS=[1,4,7,10,12,14,16,18,20,22,24,26,28,30,32,34,36,38,40,42,44,46,48];
+const TUBES=[null,['ruby'],['vp',1],['chip','blue',1],['vp',2],['chip','black',1],['vp',2],['chip','red',2],['vp',3],['chip','purple',1],['vp',3],['chip','yellow',4],['vp',4]];
+const DIE=['vp1','vp1','vp2','ruby','orange','drop'];
+
+const chip=(c,v)=>({c,v});
+const cname=ch=>FI[ch.c]+' '+ch.v;
+const rnd=n=>Math.floor(Math.random()*n);
+const takeRandom=bag=>bag.splice(rnd(bag.length),1)[0];
+const DIE_LABELS={vp1:'1 voittopiste',vp2:'2 voittopistettä',ruby:'Rubiini',orange:'Oranssi 1',drop:'Pisara eteenpäin'};
+const SCORE_LABELS={pot:'Padan pisteet',die:'Nopan pisteet',ingredient:'Ainesosien pistebonukset',fortune:'Tapahtumien pistebonukset',tube:'Koeputkiradan pisteet',money:'Viimeisen kierroksen ostoraha',rubies:'Lopun rubiinimuunnos',previous:'Aiemman tallennuksen pisteet'};
+function newStats(previousScore=0,fromRound=1){
+ return {draws:{},explosions:0,dice:{vp1:0,vp2:0,ruby:0,orange:0,drop:0},flaskUses:0,flaskRefills:0,bought:0,spent:0,rounds:[],points:{previous:previousScore},fromRound};
+}
+const tally=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
+function recordDraw(p){const ch=takeRandom(p.bag);tally(p.stats.draws,ch.c+':'+ch.v);return ch}
+function award(p,n,source){p.score+=n;tally(p.stats.points,source,n)}
+
+function tailsBetween(a,b){let n=0;for(let x=a;x<b;x++)if(TAILS.includes(x%50))n++;return n}
+
+function newGame(cfg){
+ const S={series:{...cfg.series},side:cfg.side,round:1,start:rnd(cfg.players.length),supply:JSON.parse(JSON.stringify(SUPPLY)),deck:[],card:0,over:false,log:[],
+  players:cfg.players.map((p,i)=>({i,name:p.name,bot:p.bot,risk:[.2,.26,.32,.23][i],score:0,rubies:1,flask:true,droplet:0,tube:0,rats:0,bag:[],pot:[],aside:[],exploded:false,shield:false,lastPos:0,stats:newStats()}))};
+ S.deck=Array.from({length:18},(_, i)=>i+1).sort(()=>Math.random()-.5);
+ for(const p of S.players)for(const [c,v,n] of [['white',1,4],['white',2,2],['white',3,1],['orange',1,1],['green',1,1]])for(let k=0;k<n;k++)give(S,p,c,v);
+ return S;
+}
+function inUse(S,c){return !(c==='yellow'&&S.round<2)&&!(c==='purple'&&S.round<3)}
+function left(S,c,v){return (S.supply[c]&&S.supply[c][v])||0}
+function give(S,p,c,v){if(!left(S,c,v))return false;S.supply[c][v]--;p.bag.push(chip(c,v));return true}
+function toSupply(S,ch){S.supply[ch.c][ch.v]++}
+function price(S,c,v){const t=PRICE[c][(S.series[c]||1)-1];return t[v===1?0:v===2?1:2]}
+const order=S=>S.players.map((_,k)=>S.players[(S.start+k)%S.players.length]);
+// Kiinteä istumajärjestys: edellinen ja seuraava paikka; aloitusvuoro ei muuta naapureita.
+const neighborIndices=(S,p)=>{
+ const n=S.players.length;
+ return n===2?[1-p.i]:[(p.i+n-1)%n,(p.i+1)%n];
+};
+
+function Game(S,H){
+ const G={S};
+ for(const p of S.players)if(!p.stats)p.stats=newStats(p.score,S.round);
+ const log=t=>{S.log.unshift(t);S.log.length=Math.min(S.log.length,80)};
+ const ask=(p,q)=>p.bot?Promise.resolve(botChoose(S,p,q)):H.choose(p,q);
+ const yesno=async(p,title,yes,no,kind,extra)=>(await ask(p,{kind,title,options:[{id:'y',label:yes},{id:'n',label:no}],...extra}))==='y';
+ const pick=(p,title,options,kind,extra)=>options.length===1&&!(extra&&extra.force)?Promise.resolve(options[0].id):ask(p,{kind,title,options,...extra});
+ function gain(p,c,v){if(give(S,p,c,v)){log(`${p.name} saa: ${cname(chip(c,v))}.`);return true}log(`${FI[c]} ${v} on loppunut varastosta.`);return false}
+
+ async function moveDrop(p,n){
+  for(let k=0;k<n;k++){
+   let which='pot';
+   if(S.side==='B'&&p.tube<TUBES.length-1){
+    which=await ask(p,{kind:'drop',title:'Kumpaa pisaraa siirrät?',options:[{id:'pot',label:`Padan pisara (nyt ${p.droplet})`},{id:'tube',label:`Koeputki (seuraava: ${tubeText(p.tube+1)})`}]});
+   }
+   if(which==='tube'){
+    p.tube++;const b=TUBES[p.tube];
+    if(b[0]==='ruby')p.rubies++;else if(b[0]==='vp')award(p,b[1],'tube');else gain(p,b[1],b[2]);
+    log(`${p.name}: koeputki → ${tubeText(p.tube)}.`);
+   }else p.droplet=Math.min(MAXCHIP-1,p.droplet+1);
+  }
+ }
+ async function rollDie(p){
+  const f=DIE[rnd(6)];
+  const txt=DIE_LABELS[f];tally(p.stats.dice,f);
+  log(`🎲 ${p.name}: ${txt}.`);
+  if(f==='vp1')award(p,1,'die');else if(f==='vp2')award(p,2,'die');else if(f==='ruby')p.rubies++;else if(f==='orange')gain(p,'orange',1);else await moveDrop(p,1);
+  return `${p.name} heitti noppaa: ${txt}`;
+ }
+
+ /* ----- keittäminen ----- */
+ const startPos=p=>p.droplet+p.rats;
+ const lastPos=p=>p.pot.length?p.pot[p.pot.length-1].pos:startPos(p);
+ const whites=p=>p.pot.reduce((a,x)=>a+(x.c==='white'?x.v:0),0);
+ function limit(p){let l=S.card===12?9:7;if(S.series.yellow===3){const y=p.pot.filter(x=>x.c==='yellow').length;l+=y>=3?2:y>=1?1:0}return l}
+ G.whites=whites;G.limit=limit;G.startPos=startPos;G.scorePos=p=>Math.min(LAST,lastPos(p)+1);
+
+ async function place(p,ch){
+  const s=S.series, prev=p.pot[p.pot.length-1];
+  if(ch.c==='red'&&s.red===2&&!p.ending){p.aside.push(ch);log(`${p.name} laittaa punaisen sivuun.`);return}
+  let move=ch.v;
+  if(prev&&prev.c==='yellow'&&s.yellow===2)move=ch.v*2;
+  if(ch.c==='red'){
+   if(s.red===1){const o=p.pot.filter(x=>x.c==='orange').length;move+=o>=3?2:o>=1?1:0}
+   if(s.red===3&&prev&&prev.c==='white')move+=prev.v;
+  }
+  if(ch.c==='white'&&ch.v===1&&s.red===4&&p.pot.some(x=>x.c==='red'))move+=1;
+  if(ch.c==='orange'&&S.card===3)move+=1;
+  if(ch.c==='yellow'&&s.yellow===4){const n=p.pot.filter(x=>x.c==='yellow').length+1;if(n<=3)move+=n}
+  const pos=Math.min(MAXCHIP,lastPos(p)+move);
+  const entry={c:ch.c,v:ch.v,pos};p.pot.push(entry);
+  const covered=p.protect>0;if(covered)p.protect--;
+  if(ch.c==='white'&&whites(p)>limit(p)){if(!p.exploded)p.stats.explosions++;p.exploded=true;if(covered)p.shield=true;log(`💥 ${p.name} räjäytti padan!`)}
+  H.update(p);
+  if(ch.c==='blue'){
+   if(s.blue===2)p.protect=Math.max(p.protect,ch.v);
+   if(SPACES[pos][2]&&s.blue===3){p.rubies++;log(`${p.name} saa rubiinin sinisestä.`)}
+   if(SPACES[pos][2]&&s.blue===4){award(p,ch.v,'ingredient');log(`${p.name} saa ${ch.v} p sinisestä.`)}
+   if(s.blue===1&&!p.exploded&&p.bag.length&&pos<MAXCHIP)await peek(p,ch.v,'Sininen merkki: valitse yksi pataan');
+  }
+  if(ch.c==='yellow'&&s.yellow===1&&prev&&prev.c==='white'){
+   const at=p.pot.indexOf(prev);
+   if(at>=0&&await yesno(p,`Keltainen: palautatko merkin ${cname(prev)} pussiin?`,'Palauta','Jätä pataan','yellow')){p.pot.splice(at,1);p.bag.push(chip(prev.c,prev.v));H.update(p)}
+  }
+ }
+ /* nosta n merkkiä, valitse enintään yksi pataan */
+ async function peek(p,n,title,safe){
+  const got=[];for(let k=0;k<n&&p.bag.length;k++)got.push(recordDraw(p));
+  if(!got.length)return;
+  const opts=got.map((c,k)=>({id:String(k),label:cname(c),chip:c,disabled:safe&&c.c==='white'&&whites(p)+c.v>limit(p)}));
+  opts.push({id:'none',label:'En laita mitään'});
+  const a=await ask(p,{kind:'peek',title,options:opts});
+  const chosen=a==='none'?null:got.splice(+a,1)[0];
+  p.bag.push(...got);
+  if(chosen)await place(p,chosen);
+ }
+ function resetPot(p){p.pot=[];p.exploded=false;p.shield=false;p.protect=0;p.ending=false}
+
+ /* Kaikki keittävät yhtä aikaa: ensin jokainen päättää, sitten nostot paljastetaan yhdessä. */
+ async function brewAll(){
+  const L=order(S).map(p=>{resetPot(p);return{p,had:[...p.aside],active:true,restartUsed:false,stirUsed:false,flaskUsed:false,justWhite:false,options:[],choice:null,drawn:null}})
+   .sort((a,b)=>a.p.i-b.p.i);
+  const inOrder=()=>order(S).map(p=>L.find(e=>e.p===p));
+  function optionsFor(e){
+   const p=e.p,last=p.pot[p.pot.length-1];
+   const canDraw=p.bag.length>0&&lastPos(p)<MAXCHIP;
+   const canFlask=e.justWhite&&p.flask&&!e.flaskUsed&&last&&last.c==='white';
+   const o=[];
+   if(canDraw)o.push({id:'draw',label:'Hämmennä',primary:true});
+   if(canFlask)o.push({id:'flask',label:`Käytä pullo (palauta ${cname(last)})`});
+   if(o.length)o.push({id:'stop',label:'Jää tähän'});
+   return o;
+  }
+  function useFlask(e){
+   const p=e.p,last=p.pot.pop();p.bag.push(chip(last.c,last.v));p.flask=false;p.stats.flaskUses++;e.flaskUsed=true;e.justWhite=false;
+   log(`${p.name} käyttää pullon ja palauttaa merkin pussiin.`);H.update(p);
+  }
+  async function finish(e){
+   const p=e.p;e.active=false;p.ending=true;
+   for(const r of [...p.aside]){
+    const a=await ask(p,{kind:'red',title:`${p.name}: sivussa ${cname(r)}`,options:[{id:'use',label:'Laita pataan nyt'},{id:'keep',label:'Säästä myöhemmäksi'},{id:'bag',label:'Palauta pussiin'}]});
+    if(a==='keep')continue;
+    p.aside.splice(p.aside.indexOf(r),1);
+    if(a==='use')await place(p,r);else p.bag.push(r);
+   }
+   await H.stopped(p);
+  }
+  async function resolve(e){
+   const p=e.p,ch=e.drawn;e.drawn=null;
+   e.justWhite=ch.c==='white';
+   await H.drawn(p,ch);
+   await place(p,ch);
+   if(!p.exploded&&ch.c==='white'&&S.card===18&&!e.stirUsed){
+    e.stirUsed=true;
+    if(await yesno(p,`${p.name} – Hyvin sekoitettu: palautatko merkin ${cname(ch)} pussiin?`,'Palauta','Jätä pataan','stir',{v:ch.v})){p.pot.pop();p.bag.push(ch);e.justWhite=false;H.update(p)}
+   }
+   if(!p.exploded&&S.card===2&&!e.restartUsed&&p.pot.length>=5){
+    e.restartUsed=true;
+    if(await yesno(p,`${p.name} – Toinen mahdollisuus: aloitatko kierroksen alusta?`,'Aloita alusta','Jatka','restart',{whites:whites(p)})){
+     p.bag.push(...p.pot.map(x=>chip(x.c,x.v)),...p.aside.filter(x=>!e.had.includes(x)));p.aside=[...e.had];resetPot(p);e.justWhite=false;H.update(p)}
+   }
+   if(p.exploded)await finish(e);
+  }
+  while(L.some(e=>e.active)){
+   for(const e of inOrder()){if(!e.active)continue;e.options=optionsFor(e);e.choice=null;if(!e.options.length)await finish(e)}
+   const act=L.filter(e=>e.active);if(!act.length)break;
+   for(const e of act)if(e.p.bot){
+    e.choice=botChoose(S,e.p,{kind:'brew',options:e.options});
+   }
+   await H.collect(L);
+   for(const e of act){
+    if(e.choice==='draw'&&e.p.bag.length)e.drawn=recordDraw(e.p);
+    else if(e.choice!=='flask')e.choice='stop';
+   }
+   for(const e of act)if(e.choice==='stop')log(`${e.p.name} jäi tähän.`);
+   await H.reveal(L);
+   for(const e of inOrder()){
+    if(!e.active)continue;
+    if(e.choice==='draw')await resolve(e);else if(e.choice==='flask')useFlask(e);else await finish(e);
+   }
+  }
+  await H.brewEnd();
+ }
+
+ /* ----- ennustajakortit ----- */
+ async function fortune(id){
+  const out=[];
+  const min=k=>{const m=Math.min(...S.players.map(p=>p[k]));return S.players.filter(p=>p[k]===m)};
+  const draw=(p,n)=>{const a=[];for(let i=0;i<n&&p.bag.length;i++)a.push(recordDraw(p));return a};
+  if(id===7){
+   const res=order(S).map(p=>{const d=draw(p,5);const sum=d.reduce((a,c)=>a+c.v,0);p.bag.push(...d);return{p,sum}});
+   const low=Math.min(...res.map(r=>r.sum));
+   for(const r of res){out.push(`${r.p.name}: summa ${r.sum}`);if(r.sum===low)gain(r.p,'blue',2);else r.p.rubies++}
+   return out;
+  }
+  if(id===14){for(const p of min('score'))gain(p,'green',1);return out}
+  if(id===17){for(const p of min('rubies'))p.rubies++;return out}
+  for(const p of order(S)){
+   H.focus(p);
+   if(id===1)out.push(await rollDie(p));
+   if(id===13)await moveDrop(p,1);
+   if(id===4){
+    const o=[{id:'black:1',label:'Musta 1'}];
+    for(const c of ['green','blue','red','yellow'])if(inUse(S,c)&&left(S,c,2))o.push({id:c+':2',label:cname(chip(c,2))});
+    o.push({id:'rubies',label:'3 rubiinia'});
+    const a=await pick(p,`${p.name}: valitse yksi`,o,'card4');
+    if(a==='rubies')p.rubies+=3;else{const[c,v]=a.split(':');gain(p,c,+v)}
+   }
+   if(id===5){
+    const o=[{id:'drop',label:'Pisara +2'}];if(inUse(S,'purple'))o.push({id:'purple',label:'Violetti 1'});
+    if(await pick(p,`${p.name}: valitse`,o,'card5')==='drop')await moveDrop(p,2);else gain(p,'purple',1);
+   }
+   if(id===6){
+    const d=draw(p,4);const up={1:2,2:4};
+    const o=d.map((c,k)=>({c,k})).filter(({c})=>c.c!=='white'&&SUPPLY[c.c][up[c.v]]&&left(S,c.c,up[c.v])).map(({c,k})=>({id:String(k),label:`${cname(c)} → ${up[c.v]}`,to:up[c.v],c:c.c}));
+    if(!o.length){p.bag.push(...d);gain(p,'green',1);continue}
+    o.push({id:'none',label:'En vaihda'});
+    const a=await ask(p,{kind:'card6',title:`${p.name}: nostit ${d.map(cname).join(', ')}`,options:o});
+    if(a!=='none'){const old=d[+a];if(give(S,p,old.c,up[old.v])){d.splice(+a,1);toSupply(S,old)}}
+    p.bag.push(...d);
+   }
+   if(id===15){
+    const t=tailsBetween(p.score,Math.max(...S.players.map(x=>x.score)));
+    const o=['green','blue','red','yellow'].filter(c=>inUse(S,c)&&left(S,c,4)).map(c=>({id:c,label:cname(chip(c,4))}));
+    o.push({id:'vp',label:`${t} voittopistettä (rotanhännät)`});
+    const a=await pick(p,`${p.name}: valitse`,o,'card15',{tails:t});
+    if(a==='vp')award(p,t,'fortune');else gain(p,a,4);
+   }
+   if(id===16){
+    const k=p.bag.findIndex(c=>c.c==='white'&&c.v===1);
+    const o=[{id:'vp',label:'4 voittopistettä'}];if(k>=0)o.push({id:'rm',label:'Poista valkoinen 1'});
+    if(await pick(p,`${p.name}: valitse`,o,'card16')==='vp')award(p,4,'fortune');else toSupply(S,p.bag.splice(k,1)[0]);
+   }
+  }
+  return out;
+ }
+
+ /* ----- ainesosavaikutukset, vaihe B ----- */
+ async function black(p,counts){
+  const n=S.players.length,me=counts[p.i];if(!me)return;
+  const neighbors=neighborIndices(S,p);
+  if(n===2){const o=counts[neighbors[0]];if(me>=o){await moveDrop(p,1);if(me>o)p.rubies++;log(`${p.name}: musta → pisara${me>o?' ja rubiini':''}.`)}return}
+  const beat=neighbors.filter(j=>me>counts[j]).length;
+  if(beat){await moveDrop(p,1);if(beat===2)p.rubies++;log(`${p.name}: musta → pisara${beat===2?' ja rubiini':''}.`)}
+ }
+ async function green(p){
+  const s=S.series.green, lastTwo=p.pot.slice(-2).filter(x=>x.c==='green');
+  if(s===1&&lastTwo.length){p.rubies+=lastTwo.length;log(`${p.name}: vihreä → ${lastTwo.length} rubiini(a).`)}
+  if(s===2)for(const g of lastTwo){
+   const cols=g.v===1?['orange']:g.v===2?['blue','red']:['yellow','purple'];
+   const o=cols.filter(c=>inUse(S,c)&&left(S,c,1)).map(c=>({id:c,label:FI[c]+' 1'}));
+   if(o.length)gain(p,await pick(p,`${p.name}: vihreän palkinto`,o,'green2'),1);
+  }
+  if(s===3&&whites(p)===7){
+   const sum=p.pot.filter(x=>x.c==='green').reduce((a,x)=>a+x.v,0);
+   if(sum){const l=p.pot[p.pot.length-1];l.pos=Math.min(MAXCHIP,l.pos+sum);log(`${p.name}: vihreä → viimeinen merkki +${sum}.`)}
+  }
+  if(s===4)for(const g of lastTwo){
+   if(p.rubies>0&&await yesno(p,`${p.name}: maksatko rubiinin pisarasta?`,'Maksa 1 rubiini','En','green4')){p.rubies--;await moveDrop(p,1)}
+  }
+ }
+ async function purple(p){
+  const s=S.series.purple, pp=p.pot.filter(x=>x.c==='purple'), n=pp.length;if(!n)return;
+  if(s===1){
+   const o=[{id:'1',label:'1 piste'},{id:'2',label:'1 piste + rubiini'},{id:'3',label:'2 pistettä + pisara'}].slice(0,Math.min(3,n)).reverse();
+   const a=await pick(p,`${p.name}: violetin bonus`,o,'purple1');
+   if(a==='1')award(p,1,'ingredient');if(a==='2'){award(p,1,'ingredient');p.rubies++}if(a==='3'){award(p,2,'ingredient');await moveDrop(p,1)}
+  }
+  if(s===2){
+   const o=[{id:'1',label:'1 violetti → musta 1, 1 p, 1 rubiini'},{id:'2',label:'2 violettia → vihreä 1, sininen 2, 3 p, pisara +1'},{id:'3',label:'3 violettia → keltainen 4, 6 p, 1 rubiini, pisara +2'}].slice(0,Math.min(3,n));
+   o.push({id:'none',label:'En vaihda'});
+   const a=await ask(p,{kind:'purple2',title:`${p.name}: vaihdatko violetit?`,options:o});
+   if(a==='none')return;
+   for(let k=0;k<+a;k++){const i=p.pot.findIndex(x=>x.c==='purple');toSupply(S,p.pot.splice(i,1)[0])}
+   if(a==='1'){gain(p,'black',1);award(p,1,'ingredient');p.rubies++}
+   if(a==='2'){gain(p,'green',1);gain(p,'blue',2);award(p,3,'ingredient');await moveDrop(p,1)}
+   if(a==='3'){gain(p,'yellow',4);award(p,6,'ingredient');p.rubies++;await moveDrop(p,2)}
+  }
+  if(s===3){const v=pp.reduce((a,x)=>{const m=SPACES[x.pos][0];return a+(m>=30?3:m>=20?2:m>=10?1:0)},0);award(p,v,'ingredient');if(v)log(`${p.name}: violetti → ${v} p.`)}
+  if(s===4){
+   const kinds=[[1,2]];if(n>=2)kinds.push([2,4]);if(n>=3)kinds.push([1,4]);
+   const o=[];
+   p.pot.forEach((x,i)=>{for(const[a,b]of kinds)if(x.v===a&&['green','blue','red','yellow'].includes(x.c)&&left(S,x.c,b)){const id=i+':'+b;if(!o.some(q=>q.key===x.c+a+b))o.push({id,key:x.c+a+b,label:`${FI[x.c]} ${a} → ${b}`,to:b,c:x.c,from:a})}});
+   if(!o.length)return;o.push({id:'none',label:'En vaihda'});
+   const a=await ask(p,{kind:'purple4',title:`${p.name}: vaihda merkki arvokkaampaan`,options:o});
+   if(a==='none')return;const[i,b]=a.split(':').map(Number);const old=p.pot.splice(i,1)[0];toSupply(S,old);gain(p,old.c,b);
+  }
+ }
+
+ /* ----- ostot ja rubiinit ----- */
+ G.shop=()=>['orange','green','blue','red','yellow','black','purple'].filter(c=>inUse(S,c)).flatMap(c=>(c==='orange'||c==='black'||c==='purple'?[1]:[1,2,4]).map(v=>({c,v,price:price(S,c,v),left:left(S,c,v)})));
+ async function buy(p,money){
+  const items=G.shop();
+  if(!items.some(x=>x.left&&x.price<=money))return;
+  const res=await ask(p,{kind:'buy',title:`${p.name}: ostorahaa ${money}`,money,items});
+  let m=money;const used=[];
+  for(const it of res.slice(0,2)){
+   const pr=price(S,it.c,it.v);
+   if(pr<=m&&!used.includes(it.c)&&inUse(S,it.c)&&give(S,p,it.c,it.v)){m-=pr;p.stats.bought++;p.stats.spent+=pr;used.push(it.c);log(`${p.name} ostaa: ${cname(it)}.`)}
+  }
+ }
+ async function spendRubies(p){
+  while(p.rubies>=2){
+   const o=[];
+   if(p.droplet<MAXCHIP-1||(S.side==='B'&&p.tube<TUBES.length-1))o.push({id:'drop',label:'Siirrä pisaraa (2 rubiinia)'});
+   if(!p.flask)o.push({id:'flask',label:'Täytä pullo (2 rubiinia)'});
+   if(!o.length)break;o.push({id:'none',label:'Säästä rubiinit'});
+   const a=await ask(p,{kind:'rubies',title:`${p.name}: sinulla on ${p.rubies} rubiinia`,options:o});
+   if(a==='none')break;p.rubies-=2;
+   if(a==='flask'){p.flask=true;p.stats.flaskRefills++;log(`${p.name} täyttää pullon.`)}else await moveDrop(p,1);
+  }
+ }
+
+ async function evaluate(){
+  const rep=[],P=order(S),final=S.round===9;
+  const before=S.players.map(p=>({s:p.score,r:p.rubies}));
+  if(S.card===9)for(const p of P)if(!p.exploded&&p.bag.length&&G.scorePos(p)<LAST){H.focus(p);await peek(p,5,`${p.name}: Voimakas ainesosa, voit laittaa yhden`,true)}
+  /* A */
+  const ok=S.players.filter(p=>!p.exploded);
+  if(ok.length){
+   const best=Math.max(...ok.map(G.scorePos));
+   for(const p of ok.filter(p=>G.scorePos(p)===best)){rep.push(await rollDie(p));if(S.card===11)rep.push(await rollDie(p))}
+  }
+  /* B */
+  const counts=S.players.map(p=>p.pot.filter(x=>x.c==='black').length);
+  for(const p of P){H.focus(p);await black(p,counts)}
+  for(const p of P){H.focus(p);await green(p)}
+  for(const p of P){H.focus(p);await purple(p)}
+  /* C */
+  for(const p of P){
+   const sp=SPACES[G.scorePos(p)];
+   if(sp[2]){p.rubies++;if(S.card===8)p.rubies++;if(S.card===10)award(p,2,'fortune')}
+  }
+  /* D + E */
+  for(const p of P){
+   H.focus(p);
+   const[money,vp]=SPACES[G.scorePos(p)];
+   let doVP=true,doBuy=true;
+   if(p.exploded&&!p.shield){
+    const a=await ask(p,{kind:'boom',title:`${p.name}: pata räjähti. Kumman otat?`,money,vp,options:[{id:'vp',label:`${vp} voittopistettä`},{id:'buy',label:final?`${money} ostorahaa (= ${Math.floor(money/5)} p)`:`${money} ostorahaa`}]});
+    doVP=a==='vp';doBuy=!doVP;
+   }
+   if(doVP)award(p,vp,'pot');
+   if(doBuy){if(final)award(p,Math.floor(money/5),'money');else await buy(p,money)}
+   if(final)p.stats.final={money,vp,doVP,doBuy,exploded:p.exploded,shield:p.shield,rubiesBefore:0};
+  }
+  /* F */
+  for(const p of P){H.focus(p);if(final){p.stats.final.rubiesBefore=p.rubies;const n=Math.floor(p.rubies/2);award(p,n,'rubies');p.rubies-=2*n}else await spendRubies(p)}
+  for(const p of P)rep.push(`${p.name}: ${p.exploded?'💥 ':''}ruutu ${SPACES[G.scorePos(p)][0]}, pisteet +${p.score-before[p.i].s} (yht. ${p.score}), ♦ ${p.rubies}`);
+  return rep;
+ }
+
+ G.run=async function(){
+  while(!S.over){
+   await H.roundStart();
+   const startPoints=S.players.map(p=>({total:p.score,sources:{...p.stats.points}}));
+   if(S.round===6)for(const p of S.players)give(S,p,'white',1);
+   for(const p of S.players){resetPot(p);p.rats=0}
+   S.card=S.deck.shift();
+   log(`— Kierros ${S.round}: ${CARDS[S.card][1]} —`);
+   await H.card(S.card);
+   if(CARDS[S.card][0]==='P'){const out=await fortune(S.card);if(out.length)await H.report('Ennustajakortti: '+CARDS[S.card][1],out)}
+   if(S.round>1){const top=Math.max(...S.players.map(p=>p.score));for(const p of S.players){p.rats=Math.min(tailsBetween(p.score,top),MAXCHIP-1-p.droplet);if(p.rats)log(`🐀 ${p.name}: ${p.rats} rotanhäntää.`)}}
+   await brewAll();
+   const rep=await evaluate();
+   for(const p of S.players){
+    const base=startPoints[p.i],sources={};
+    for(const k of Object.keys(SCORE_LABELS))sources[k]=(p.stats.points[k]||0)-(base.sources[k]||0);
+    const pos=G.scorePos(p);
+    p.stats.rounds.push({round:S.round,start:base.total,total:p.score,points:p.score-base.total,sources,pos,money:SPACES[pos][0],exploded:p.exploded});
+   }
+   await H.report(`Kierroksen ${S.round} tulokset`,rep);
+   for(const p of S.players){
+    p.finalPos=G.scorePos(p);
+    if(S.round===9)continue;
+    p.bag.push(...p.pot.map(x=>chip(x.c,x.v)));p.pot=[];p.rats=0;p.exploded=false;
+   }
+   if(S.round===9){S.over=true;break}
+   S.round++;S.start=(S.start+1)%S.players.length;S.card=0;
+  }
+  await H.end(G.standings());
+ };
+ G.standings=()=>[...S.players].sort((a,b)=>b.score-a.score||b.finalPos-a.finalPos);
+ return G;
+}
+function tubeText(i){const b=TUBES[i];return b[0]==='ruby'?'rubiini':b[0]==='vp'?b[1]+' p':cname(chip(b[1],b[2]))}
+
+/* ----- botit ----- */
+function botChoose(S,p,q){
+ const has=id=>q.options.some(o=>o.id===id&&!o.disabled);
+ const whites=p.pot.reduce((a,x)=>a+(x.c==='white'?x.v:0),0);
+ let lim=S.card===12?9:7;if(S.series.yellow===3){const y=p.pot.filter(x=>x.c==='yellow').length;lim+=y>=3?2:y?1:0}
+ const risk=p.bag.length?p.bag.filter(c=>c.c==='white'&&whites+c.v>lim).length/p.bag.length:0;
+ switch(q.kind){
+  case'brew':
+   if(has('flask')&&(risk>p.risk||(whites>=6&&p.pot.at(-1).v>=2))&&S.round>1)return'flask';
+   if(has('draw')&&(risk<=p.risk||p.protect>0))return'draw';
+   return'stop';
+  case'peek':{
+   const w={black:6,purple:6,red:5,yellow:5,blue:5,green:4,orange:3};
+   let best='none',b=0;for(const o of q.options){if(!o.chip||o.disabled)continue;const c=o.chip;
+    const s=c.c==='white'?(whites+c.v<=lim-3?c.v:-1):w[c.c]+c.v*2;if(s>b){b=s;best=o.id}}
+   return best}
+  case'yellow':return'y';
+  case'stir':return q.v>=2?'y':'n';
+  case'restart':return q.whites>=5?'y':'n';
+  case'red':return'use';
+  case'drop':return p.tube<8&&S.round<6?'tube':'pot';
+  case'card4':return S.round<5&&has('black:1')?'black:1':q.options.filter(o=>o.id.endsWith(':2')).at(-1)?.id||'rubies';
+  case'card5':return S.round<6?'drop':'purple';
+  case'card6':return q.options[0].id;
+  case'card15':return q.tails>=6?'vp':q.options[0].id;
+  case'card16':return has('rm')&&S.round<6?'rm':'vp';
+  case'green2':return q.options.at(-1).id;
+  case'green4':return S.round<8?'y':'n';
+  case'purple1':return q.options[0].id;
+  case'purple2':return q.options.at(-2).id;
+  case'purple4':return q.options.filter(o=>o.id!=='none').at(-1).id;
+  case'boom':return S.round>=7||(q.money<10&&q.vp>0)?'vp':'buy';
+  case'rubies':return !p.flask&&has('flask')&&(S.round>=6||p.droplet>2)?'flask':has('drop')?'drop':'flask';
+  case'buy':{
+   const w={blue:1.15,red:1.05,yellow:1.05,green:.95,black:S.round<6?1:.7,purple:1.05,orange:.6};
+   const val=it=>(it.price+3)*w[it.c]*(.9+Math.random()*.2);
+   const can=q.items.filter(x=>x.left);let best=[],bv=0;
+   for(const a of can){if(a.price>q.money)continue;const va=val(a);if(va>bv){bv=va;best=[a]}
+    for(const b of can)if(b.c!==a.c&&a.price+b.price<=q.money){const v=va+val(b);if(v>bv){bv=v;best=[a,b]}}}
+   return best.map(x=>({c:x.c,v:x.v}))}
+ }
+ return q.options.find(o=>!o.disabled).id;
+}
+if(typeof module!=='undefined')module.exports={newGame,Game,SPACES,SUPPLY,COLORS,tailsBetween};
+/* ===== Näkymä ===== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PCOL=['#d23b3b','#2f7fd6','#2f9e57','#d9a400'];
+const HEX={white:['#f4f4ee','#222'],orange:['#ef8a1d','#1c1100'],green:['#3f9d3a','#fff'],blue:['#2675c9','#fff'],red:['#cf3026','#fff'],yellow:['#f4cc2b','#241c00'],purple:['#8a45ad','#fff'],black:['#22222a','#fff']};
+/* omat ainesosakuvat (ruudukko 24x24); --hole = merkin taustaväri */
+const ICON={
+ orange:'<path d="M11 7q0-4 4-5l1 2q-2 1-2 3z"/><ellipse cx="7" cy="14" rx="5" ry="7"/><ellipse cx="17" cy="14" rx="5" ry="7"/><ellipse cx="12" cy="14" rx="4.5" ry="8" stroke="var(--hole)" stroke-width="1.2"/>',
+ green:'<path d="M9 11L4 7 2 10M9 13L3 12 1 16M9 15l-5 2-1 5M10 16l-2 4 1 3M15 11l5-4 2 3M15 13l6-1 2 4M15 15l5 2 1 5M14 16l2 4-1 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="4.5" ry="5.5"/><circle cx="12" cy="8" r="3"/>',
+ blue:'<path d="M3 11a8 8 0 0 1 15-3l5 8q-6-1-10 1l-1 4H7l-1-4q-3-2-3-6z"/><circle cx="10" cy="10" r="3.2" fill="var(--hole)"/><path d="M15 13l5 2" stroke="var(--hole)" stroke-width="1.2"/>',
+ red:'<path d="M2 13C2 6 7 2 12 2s10 4 10 11q-10 3-20 0z"/><path d="M9 15h6l1 6q-4 2-8 0z"/><g fill="var(--hole)"><circle cx="8" cy="8" r="2"/><circle cx="15" cy="7" r="1.6"/><circle cx="17" cy="11.5" r="1.4"/><circle cx="11" cy="11.5" r="1.2"/></g>',
+ yellow:'<path d="M12 8C7 7 4 5 4 1q6 0 8 6 2-6 8-6 0 4-8 7z"/><path d="M7 11q5-5 10 0 1 5-2 7l3 5-4-2-2-3-2 3-4 2 3-5q-3-2-2-7z"/><g fill="var(--hole)"><circle cx="10" cy="13" r="1.2"/><circle cx="14" cy="13" r="1.2"/></g>',
+ purple:'<path d="M4 22V11a8 8 0 0 1 16 0v11l-3-2.5-2.5 2.5-2.5-2.5L9.5 22 7 19.5z"/><g fill="var(--hole)"><ellipse cx="9" cy="10" rx="1.7" ry="2.4"/><ellipse cx="15" cy="10" rx="1.7" ry="2.4"/></g>',
+ black:'<path d="M11 9Q4 2 1 5q0 7 9 9-6 1-5 7 5 1 7-5 2 6 7 5 1-6-5-7 9-2 9-9-3-3-10 4z"/><ellipse cx="12" cy="13" rx="1.6" ry="7" stroke="var(--hole)" stroke-width="1"/><path d="M11 7L8 2M13 7l3-5" stroke="currentColor" stroke-width="1.3" fill="none"/>',
+ white:'<circle cx="10" cy="15" r="8"/><path d="M13 6l4 3-2 3-4-3z"/><path d="M16 8q1-5 5-4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 1v2M23 4h-2M19 2l1 1" stroke="currentColor" stroke-width="1.3"/>'
+};
+const icon=(c,x,y,size)=>`<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" overflow="visible" style="color:${HEX[c][1]};--hole:${HEX[c][0]}">${ICON[c]}</svg>`;
+/* merkki: kuva + arvo pienessä kulmamerkissä */
+const chipHtml=(c,plain,noTitle=false)=>`<span class="chip ${c.c}" ${plain||noTitle?'':`title="${cname(c)}"`}>${icon(c.c,'15%','12%','66%').replace('<svg ','<svg aria-hidden="true" ')}${plain?'':`<span class="val">${c.v}</span>`}</span>`;
+const RUBY='<svg class="rubyi" viewBox="0 0 20 20" aria-label="rubiini" role="img"><path d="M5 2h10l4 6-9 11L1 8z" fill="#d1242f" stroke="#7d0f16" stroke-width="1"/><path d="M5 2l2 6-6 0M15 2l-2 6h6M7 8l3 11 3-11z" fill="none" stroke="#ff9aa0" stroke-width=".8"/></svg>';
+const withRuby=html=>html.replace(/♦\s?/g,RUBY).replace(/(\d+) rubiinia/g,'$1 '+RUBY);
+let S=null,G=null,gen=0,view=0,allPots=false,potOrder=[],turn=null,pending=null,modal=null,buySel=[],speed=450;
+const never=()=>new Promise(()=>{});
+const humans=()=>S.players.filter(p=>!p.bot).length;
+const save=()=>{try{localStorage.setItem('puoskari',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem('puoskari'))}catch(e){return null}};
+const forget=()=>{try{localStorage.removeItem('puoskari')}catch(e){}};
+
+/* ---- aloitusvalikko ---- */
+const setup={count:3,players:[{name:'Pelaaja 1',bot:false},{name:'Botti Berta',bot:true},{name:'Botti Konsta',bot:true},{name:'Botti Dora',bot:true}],series:{green:1,blue:1,red:1,yellow:1,purple:1},side:'A'};
+function showSetup(){
+ gen++;S=null;modal=null;pending=null;turn=null;hideTip();renderModal();
+ const saved=load();
+ $('#app').innerHTML=`<div class="setup">
+ <h1>Puoskarin pata</h1>
+ ${saved&&!saved.over?`<div class="box row"><span style="margin-right:auto">Keskeneräinen peli: kierros ${saved.round}/9</span><button class="primary" data-act="resume">Jatka kierroksen alusta</button></div>`:''}
+ <div class="box"><h2>Pelaajat</h2>
+  <div class="row" style="margin-bottom:10px">${[2,3,4].map(n=>`<button data-act="count" data-n="${n}" class="${setup.count===n?'primary':''}">${n} pelaajaa</button>`).join('')}</div>
+  ${setup.players.slice(0,setup.count).map((p,i)=>`<div class="prow"><span class="dot" style="background:${PCOL[i]};align-self:center"></span><input id="name${i}" data-name="${i}" value="${esc(p.name)}" maxlength="18" aria-label="Pelaajan ${i+1} nimi"><select data-bot="${i}" aria-label="Pelaajan ${i+1} tyyppi"><option value="0" ${p.bot?'':'selected'}>Ihminen</option><option value="1" ${p.bot?'selected':''}>Botti</option></select></div>`).join('')}
+ </div>
+ <div class="box"><h2>Ainesosakirjat</h2>
+  <div class="row" style="margin-bottom:10px"><span class="mut">Kaikki sarjaan:</span>${[1,2,3,4].map(n=>`<button data-act="all" data-n="${n}">${n}</button>`).join('')}<button data-act="rand">Arvo</button></div>
+  <div class="series">${['green','blue','red','yellow','purple'].map(c=>`<b>${chipHtml({c,v:1},true)} ${FI[c][0].toUpperCase()+FI[c].slice(1)}</b><select data-series="${c}" aria-label="${FI[c]} sarja">${[1,2,3,4].map(n=>`<option value="${n}" ${setup.series[c]===n?'selected':''}>Sarja ${n}</option>`).join('')}</select><span class="mut">${BOOK[c][setup.series[c]-1]} Hinta ${PRICE[c][setup.series[c]-1].join(' / ')}.</span>`).join('')}</div>
+  <p class="mut">Oranssi ja musta kirja ovat aina mukana. Mustan kirjan puoli valitaan pelaajamäärän mukaan.</p>
+ </div>
+ <div class="box"><h2>Padan puoli</h2><div class="row"><button data-act="side" data-v="A" class="${setup.side==='A'?'primary':''}">Peruspata</button><button data-act="side" data-v="B" class="${setup.side==='B'?'primary':''}">Koeputkipuoli</button></div></div>
+ <button class="primary" data-act="start" style="font-size:18px">Aloita peli</button></div>`;
+}
+
+/* ---- pata ---- */
+const SPOS=(()=>{const out=[];let th=0.2;const gap=39;const r=t=>20+43*t/(2*Math.PI);
+ for(let i=0;i<SPACES.length;i++){out.push([r(th)*Math.cos(th),r(th)*Math.sin(th)]);let len=0;while(len<gap){th+=.005;len+=r(th)*.005}}return out})();
+const RMAX=Math.max(...SPOS.map(([x,y])=>Math.hypot(x,y)))+28;
+function spaceGlyph(i,highlight=false,showZero=false){
+ const[m,v,ru]=SPACES[i];
+ return `<circle r="18" fill="var(--space)" stroke="${highlight?'#e0a100':'#4c8a74'}" stroke-width="${highlight?4:1}"/><text y="-2" text-anchor="middle" font-size="14" font-weight="700" fill="#14382c">${m}</text>${v||showZero?`<rect x="-9" y="3" width="18" height="12" rx="2" fill="#f0dcae"/><text y="12.5" text-anchor="middle" font-size="11" fill="#3a2b05">${v}</text>`:''}${ru?'<path d="M14-17l7 6-7 8-6-8z" fill="#d1242f" stroke="#fff" stroke-width="1"/>':''}`;
+}
+function potSvg(p){
+ const sc=G.scorePos(p),start=G.startPos(p);let h=`<svg viewBox="${-RMAX-6} ${-RMAX-6} ${2*RMAX+12} ${2*RMAX+12}" role="img" aria-label="${esc(p.name)}: pata"><circle r="${RMAX+4}" fill="var(--pot)"/><circle r="${RMAX-5}" fill="var(--brew)"/>`;
+ SPACES.forEach(([m,v,ru],i)=>{const[x,y]=SPOS[i];
+  h+=`<g data-tip="s:${p.i}:${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${spaceGlyph(i,i===sc)}</g>`});
+ const mark=(i,fill,label,title)=>{const[x,y]=SPOS[i];return `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="15" fill="${fill}" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" fill="#fff">${label}</text></g>`};
+ h+=mark(p.droplet,PCOL[p.i],'💧','Pisara');
+ if(p.rats)h+=mark(start,'#6d625a','🐀','Rotta');
+ p.pot.forEach((c,k)=>{const[x,y]=SPOS[c.pos];const bg=HEX[c.c][0];
+  h+=`<g data-tip="c:${p.i}:${k}" tabindex="0" transform="translate(${x} ${y})"><g class="${turn&&turn.fresh.includes(p.i)&&k===p.pot.length-1?'newchip':''}"><circle r="17.5" fill="${bg}" stroke="#000a" stroke-width="2"/>${icon(c.c,-12,-13,22)}<circle cx="11" cy="11" r="8" fill="#fff" stroke="#000" stroke-width="1.2"/><text x="11" y="15.5" text-anchor="middle" font-size="13" font-weight="800" fill="#111">${c.v}</text></g></g>`});
+ return h+'</svg>';
+}
+function bagHtml(p){
+ const m={};for(const c of p.bag){const k=c.c+c.v;(m[k]=m[k]||{c,n:0}).n++}
+ return Object.values(m).sort((a,b)=>COLORS.indexOf(a.c.c)-COLORS.indexOf(b.c.c)||a.c.v-b.c.v).map(x=>`<span class="bagchip" tabindex="0" data-tip="b:${x.c.c}:${x.c.v}" aria-label="${cname(x.c)}, ${x.n} kappaletta">${chipHtml(x.c,false,true)}<span>×${x.n}</span></span>`).join('');
+}
+function actionHtml(){
+ if(!pending)return turn?brewHtml():`<div class="box actions"><span class="mut">Odota, botit pelaavat…</span></div>`;
+ const{p,q}=pending;
+ let h=`<div class="box actions" style="border:2px solid ${PCOL[p.i]}"><h3>${withRuby(esc(q.title))}</h3>`;
+ if(q.kind==='buy'){
+  const spent=buySel.reduce((a,x)=>a+x.price,0);
+  h+=`<p class="mut">Osta 1–2 merkkiä, eri värisiä. Käytetty ${spent}/${q.money}. Voittopisteitä sinulla ${p.score}.</p><div class="shop">${q.items.map((it,k)=>{const sel=buySel.includes(it);const dis=!sel&&(!it.left||it.price>q.money||buySel.length>=2&&!buySel.some(x=>x.c===it.c)||spent-(buySel.find(x=>x.c===it.c)?.price||0)+it.price>q.money);return `<button data-buy="${k}" data-tip="b:${it.c}:${it.v}" aria-pressed="${sel}" aria-disabled="${dis}">${chipHtml(it)}<span><b>${it.price}</b><br><span class="mut">${it.left?it.left+' jäljellä':'loppu'}</span></span></button>`}).join('')}</div><div class="row" style="margin-top:10px"><button class="primary" data-act="buyok">${buySel.length?'Osta '+buySel.map(cname).join(' + '):'En osta mitään'}</button></div>`;
+ }else{
+  h+=`<div class="opts">${q.options.map(o=>`<button data-opt="${o.id}" class="${o.primary?'primary':''}" ${o.disabled?'disabled':''}>${o.chip?chipHtml(o.chip):''}${withRuby(esc(o.label))}</button>`).join('')}</div>`;
+ }
+ return h+'</div>';
+}
+function brewHtml(){
+ const{list,phase}=turn;
+ const title=phase==='choose'?'Hämmentäkää pussit!':phase==='reveal'?'Valinnat paljastettu':'Keitetään…';
+ return `<div class="box actions"><h3>${title}</h3>${list.map(e=>{const p=e.p;let st,btn='';
+  if(!e.active)st=p.exploded?'<span class="danger">💥 Räjähti</span>':'<span class="stopmark">✋ Jäi tähän</span>';
+  else if(phase==='choose'){
+   if(e.choice){st='<span class="ready">✓ Valmis</span>'}
+   else{st='<span class="mut">Miettii…</span>';btn=e.options.map(o=>`<button data-brew="${p.i}:${o.id}" class="${o.primary?'primary':''}">${esc(o.label)}</button>`).join('')}
+  }else st=e.choice==='flask'?'<span class="ready">🧪 Käyttää pullon</span>':e.drawn?`<span class="row reveal">${chipHtml(e.drawn)}<b>${cname(e.drawn)}</b></span>`:e.choice==='stop'?'<span class="stopmark reveal">✋ Jäi tähän</span>':'<span class="ready">✓</span>';
+  return `<div class="brow"><div class="row"><span class="dot" style="background:${PCOL[p.i]}"></span><b class="bname">${esc(p.name)}</b><span class="mut">valkoiset ${G.whites(p)}/${G.limit(p)}</span><span class="bst">${st}</span></div>${btn?`<div class="opts">${btn}</div>`:''}</div>`}).join('')}</div>`;
+}
+/* koeputkirata: kaikkien paikat */
+function tubesHtml(){
+ if(S.side!=='B')return'';
+ return `<div class="box"><h3>Koeputkirata</h3><div class="tubes">${TUBES.map((b,i)=>`<div class="tube" title="${i?tubeText(i):'Lähtö'}"><span class="tb">${!b?'·':b[0]==='ruby'?RUBY:b[0]==='vp'?'<span class="vpi">'+b[1]+'</span>':chipHtml(chip(b[1],b[2]))}</span><span class="tdots">${S.players.filter(p=>p.tube===i).map(p=>`<span class="pdot" style="background:${PCOL[p.i]}" title="${esc(p.name)}">${esc(initial(p))}</span>`).join('')}</span></div>`).join('')}</div><p class="mut">Numero = voittopisteet, ${RUBY} = rubiini, pyöreä merkki = ainesosa pussiin.</p></div>`;
+}
+const initial=p=>p.name.replace(/^Botti /,'')[0]||'?';
+
+/* ---- vihjeet ---- */
+function effectText(c){
+ if(c==='white')return'Ei erikoisvaikutusta. Lasketaan räjähdysrajaan.';
+ if(c==='orange')return'Ei erikoisvaikutusta.';
+ if(c==='black')return S.players.length===2?'Yhtä monta kuin vastustajalla (vähintään 1): pisara +1. Enemmän: lisäksi rubiini.':'Enemmän kuin yhdellä naapurilla: pisara +1. Enemmän kuin molemmilla: lisäksi rubiini.';
+ return BOOK[c][S.series[c]-1];
+}
+const ingredientTip=(c,v)=>`<b>${cname({c,v})}${S.series[c]?' · sarja '+S.series[c]:''}</b><br>${effectText(c)}`;
+const spaceText=i=>{const[m,v,r]=SPACES[i];return `ostoraha ${m}, voittopisteet ${v}, ${r?RUBY+' rubiini':'ei rubiinia'}`};
+function tipHtml(key){
+ const[t,a,b]=key.split(':');
+ if(t==='b')return ingredientTip(a,+b);
+ if(t==='a')return '<b>Aloittaja</b>';
+ const p=S.players[+a];
+ if(t==='n')return seatLabel(p);
+ if(t==='s')return `<b>Ruutu ${SPACES[+b][0]}</b><br>${spaceText(+b)}`;
+ const c=p.pot[+b];if(!c)return'';
+ return `${ingredientTip(c.c,c.v)}<hr><b>Tämä ruutu:</b> ${spaceText(c.pos)}<br><span class="mut">Jos tämä jää viimeiseksi, pisteytät seuraavan ruudun: ${spaceText(Math.min(LAST,c.pos+1))}.</span>`;
+}
+let tipKey=null;
+function hideTip(){tipKey=null;const t=$('#tip');if(t)t.hidden=true}
+function showTip(el){
+ if(!S)return;const key=el.dataset.tip,html=tipHtml(key);if(!html)return;
+ const t=$('#tip');tipKey=key;t.innerHTML=html;t.hidden=false;
+ const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+ t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ t.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';
+}
+for(const ev of ['pointerover','focusin','click'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el);else hideTip()},true);
+document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip()},true);
+document.addEventListener('focusout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip();else if(e.target.matches?.('button[data-view]'))hideTip()},true);
+document.addEventListener('focusin',e=>{if(e.target.matches?.('button[data-view]')){const name=e.target.querySelector('.seat-name');if(name)showTip(name)}},true);
+addEventListener('scroll',hideTip,true);
+
+function potionSvg(full){
+ const title=full?'Pullo täysi – käyttövalmis':'Pullo tyhjä – täytettävä';
+ return `<svg viewBox="0 0 56 76" role="img" aria-label="${title}"><title>${title}</title>
+ <path d="M21 15h14v18c0 3 2 6 6 10 5 5 9 10 9 17 0 10-10 14-22 14S6 70 6 60c0-7 4-12 9-17 4-4 6-7 6-10Z" fill="#d9f2ee" fill-opacity=".72" stroke="#39766e" stroke-width="2.5" stroke-linejoin="round"/>
+ ${full?`<path d="M10 55c0-3 3-7 5-9 5-2 9 0 13 1 4 1 8 1 13-1 3 3 5 6 5 9v5c0 7-8 10-18 10S10 67 10 60Z" fill="#bf223b"/><path d="M15 46c5-2 9 0 13 1 4 1 8 1 13-1" fill="none" stroke="#f77983" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="59" r="2.4" fill="#ffb5a9" opacity=".8"/><circle cx="23" cy="64" r="1.5" fill="#ffb5a9" opacity=".7"/>`:''}
+ <path d="M23 20v14c0 5-5 10-8 15M12 57c-1 3 0 7 3 9" fill="none" stroke="white" stroke-opacity=".95" stroke-width="2.6" stroke-linecap="round"/>
+ <rect x="18" y="12" width="20" height="7" rx="2.5" fill="#d9f2ee" stroke="#39766e" stroke-width="2"/>
+ <path d="M21 4h14l2 9H19Z" fill="#b77c48" stroke="#734728" stroke-width="2" stroke-linejoin="round"/><path d="M23 6h2m5 3h3" stroke="#f0c894" stroke-width="1.4" stroke-linecap="round"/>
+ </svg>`;
+}
+function stoppedDuringBrew(p){
+ const e=turn?.list.find(x=>x.p.i===p.i);
+ return !!e&&!p.exploded&&(!e.active||(turn.phase!=='choose'&&e.choice==='stop'));
+}
+function rubiesHtml(p){
+ const tilts=[-12,9,-4,15,-9,4,-15,11];
+ const icons=Array.from({length:p.rubies},(_,i)=>`<span class="ruby-gem" style="--tilt:${tilts[(i+p.i)%tilts.length]}deg">${RUBY}</span>`).join('');
+ return `<div class="ruby-display">${icons?`<div class="ruby-stack" aria-hidden="true">${icons}</div>`:''}<div class="ruby-count">Rubiinit <b>${p.rubies}</b></div></div>`;
+}
+function potCard(v){
+ const w=G.whites(v),lim=G.limit(v),pos=G.scorePos(v),sp=SPACES[pos];
+ const overflow=v.rubies>4;
+ return `<div class="box potbox ${v.i===view?'current':''}" style="border-top:5px solid ${PCOL[v.i]}">
+ <div class="potstage ${overflow?'crowded':''}">
+  <div class="pothead"><div class="pothead-title"><h2 title="${esc(v.name)}">${esc(v.name)}${v.bot?' 🤖':''}</h2>${allPots&&v.i===view?'<span class="mut">Valittu</span>':''}${v.exploded?'<span class="danger">💥 Räjähti</span>':stoppedDuringBrew(v)?'<span class="stopmark">✋ Jäi tähän</span>':''}</div>
+   <div class="row"><span class="bombstat" aria-label="Valkoiset ${w}/${lim}" title="Valkoisten merkkien summa / räjähdysraja">${chipHtml(chip('white',1),true,true)}<b class="${w>=lim-1?'danger':''}">${w}/${lim}</b></span>${v.protect?`<span>🛡 ${v.protect}</span>`:''}</div>
+  </div>
+  <div class="potscore" data-tip="s:${v.i}:${pos}" tabindex="0" aria-label="Nykyinen ruutu: ${sp[0]} ostorahaa, ${sp[1]} voittopistettä${sp[2]?', rubiini':''}"><span class="mut">Nykyinen ruutu</span><svg viewBox="-23 -23 46 46" aria-hidden="true">${spaceGlyph(pos,true,true)}</svg></div>
+  <div class="potcanvas">${potSvg(v)}</div>
+  <div class="flaskrail" title="${v.flask?'Pullo täysi':'Pullo tyhjä'}">${potionSvg(v.flask)}</div>
+  ${overflow?'':`<div class="potfoot">${rubiesHtml(v)}</div>`}
+ </div>
+ ${overflow||v.aside.length?`<div class="potextra ${overflow?'rubyoverflow':''}">${v.aside.length?`<div class="row">Sivussa: ${v.aside.map(c=>chipHtml(c)).join('')}</div>`:''}${overflow?rubiesHtml(v):''}</div>`:''}
+ </div>`;
+}
+function seatLabel(p){
+ const ns=neighborIndices(S,p).map(i=>S.players[i]);
+ return 'Naapurit: '+ns.map(q=>esc(q.name)).join(', ');
+}
+function render(){
+ if(!S)return;hideTip();
+ const v=S.players[view];
+ const card=S.card?CARDS[S.card]:null;
+ const w=G.whites(v),lim=G.limit(v);
+ const bad=v.bag.filter(c=>c.c==='white'&&w+c.v>lim).length;
+ const keep=$('.log')?.scrollTop||0;
+ $('#app').innerHTML=`<div class="wrap ${allPots?'allpots':''}"><div class="top"><h1>Puoskarin pata</h1><b>Kierros ${S.round}/9</b><button class="primary" data-act="board">Pistelauta</button><button data-act="books">Kirjat</button><button data-act="shop">Kauppa</button>${S.over?'<button data-act="results">Tulokset ja tilastot</button>':''}<button data-act="quit">Valikko</button></div>
+ <div class="cols"><div class="stack">
+  ${card?`<div class="box cardline"><b style="color:${card[0]==='P'?'var(--acc)':'#2f7fd6'}">🔮 ${card[1]}.</b> ${card[2]}</div>`:''}
+  <div class="pots ${allPots?'multi':''} ${allPots&&S.players.length===4?'four':allPots&&S.players.length===3?'three':''}">${(allPots?potOrder.map(i=>S.players[i]):[v]).map(potCard).join('')}</div>
+  ${S.over?'':actionHtml()}
+ </div><div class="stack">
+  <div class="box plist"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Pelaajat</h3><button data-act="allpots" aria-pressed="${allPots}">${allPots?'Näytä yksi pata':'Näytä kaikki padat'}</button></div>${S.players.map(x=>`<button data-view="${x.i}" aria-pressed="${x.i===view}"><span class="dot" style="background:${PCOL[x.i]}"></span><span class="seat-info"><span class="seat-name" data-tip="n:${x.i}">${esc(x.name)}</span>${x.i===S.start?`<span class="seat-star" data-tip="a:${x.i}" role="img" aria-label="Aloittaja">★</span>`:''}</span><span class="seat-score">${x.score} p · ${RUBY}${x.rubies}${x.exploded?' 💥':''}${stoppedDuringBrew(x)?' ✋':''}</span></button>`).join('')}</div>
+  <div class="box"><h3>Pussissa (${v.bag.length})</h3><div class="row">${bagHtml(v)}</div>${v.bag.length?`<p class="mut">Seuraava merkki räjäyttää: ${bad}/${v.bag.length}</p>`:''}</div>
+  ${tubesHtml()}
+  <div class="box"><h3>Tapahtumat</h3><div class="log">${S.log.map(l=>`<div>${withRuby(esc(l))}</div>`).join('')}</div></div>
+ </div></div></div>`;
+ $('.log').scrollTop=keep;if(turn)turn.fresh=[];
+ if(modal?.live)renderModal(true);
+}
+
+/* ---- ponnahdusikkunat ---- */
+function scoreboard(){
+ const cells=[];for(let n=1;n<=50;n++){ /* laita kuten pistelaudalla: reunaa myötäpäivään vasemmasta alakulmasta */
+  let c,r;if(n<=11){c=0;r=12-n}else if(n<=26){c=n-12;r=0}else if(n<=37){c=14;r=n-26}else{c=51-n;r=12}
+  cells.push({n,c,r})}
+ const W=56,H=42;
+ let h=`<svg viewBox="0 0 ${15*W} ${13*H}" style="width:100%;height:auto;display:block" role="img" aria-label="Pistelauta">`;
+ for(const{n,c,r}of cells){h+=`<rect x="${c*W+2}" y="${r*H+2}" width="${W-4}" height="${H-4}" rx="5" fill="#f0dfbc" stroke="#8a6a35"/><text x="${c*W+8}" y="${r*H+17}" font-size="${n%5?13:17}" font-weight="${n%5?500:800}" fill="#4a3308">${n}</text>`;
+  if(TAILS.includes(n%50))h+=`<text x="${c*W+W-4}" y="${r*H+16}" text-anchor="middle" font-size="17">🐀</text>`}
+ const at={};for(const p of S.players){const k=p.score?((p.score-1)%50)+1:0;(at[k]=at[k]||[]).push(p)}
+ for(const[k,list]of Object.entries(at)){const cell=cells[k-1];const bx=cell?cell.c*W:2*W,by=cell?cell.r*H:10*H;
+  list.forEach((p,j)=>{const x=bx+13+(j%2)*28,y=by+27+(j>1?-13:0);h+=`<circle cx="${x}" cy="${y}" r="11" fill="${PCOL[p.i]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(p.name.replace(/^Botti /,'')[0]||'?')}</text>`})}
+ h+=`<text x="${2*W}" y="${11*H+6}" font-size="13" fill="var(--mut)">0 = lähtö</text><text x="${7.5*W}" y="${3*H}" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">Kierros ${S.round} / 9</text>`;
+ const extra={2:'Keltainen kirja',3:'Violetti kirja',6:'+1 valkoinen',9:'Loppupisteet'};
+ for(let n=1;n<=9;n++){const x=(1.8+(n-1)*1.42)*W,y=(n%2?4.6:6.2)*H;h+=`<circle cx="${x}" cy="${y}" r="25" fill="${n===S.round?'#f2a900':n<S.round?'#9b917c':'#f0dfbc'}" stroke="#8a6a35" stroke-width="2"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#2d1f00">${n===S.round?'🔥':''}${n}</text>${extra[n]?`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="11" fill="var(--ink)">${extra[n]}</text>`:''}`}
+ h+='</svg>';
+ const top=Math.max(...S.players.map(p=>p.score));
+ return `<h2>Pistelauta</h2>${h}${tubesHtml()}<div class="tablewrap"><table><tr><th>Pelaaja</th><th>Pisteet</th><th>${RUBY} Rubiinit</th><th>Pisara</th><th>Pullo</th><th>Rotanhäntiä kärkeen</th></tr>${[...S.players].sort((a,b)=>b.score-a.score).map(p=>`<tr><td><span class="dot" style="background:${PCOL[p.i]};display:inline-block"></span> ${esc(p.name)}</td><td><b>${p.score}</b></td><td>${RUBY} ${p.rubies}</td><td>${p.droplet}</td><td>${p.flask?'täysi':'tyhjä'}</td><td>${tailsBetween(p.score,top)}</td></tr>`).join('')}</table></div>`;
+}
+function booksHtml(){
+ return `<h2>Tämän pelin kirjat</h2><div class="tablewrap">${['orange','green','blue','red','yellow','purple','black'].map(c=>{const s=S.series[c]||1;const txt=c==='orange'?'Ei erikoisvaikutusta.':c==='black'?(S.players.length===2?'Yhtä monta kuin vastustajalla (vähintään 1): pisara +1. Enemmän: pisara +1 ja rubiini.':'Enemmän kuin yhdellä naapurilla: pisara +1. Enemmän kuin molemmilla: lisäksi rubiini.'):BOOK[c][s-1];return `<p>${chipHtml({c,v:1},true)} <b>${FI[c]}${S.series[c]?' · sarja '+s:''}</b>${inUse(S,c)?'':' (avautuu myöhemmin)'} — hinta ${PRICE[c][s-1].join(' / ')}<br>${txt}</p>`}).join('')}</div>`;
+}
+function shopHtml(){
+ const items=['orange','green','blue','red','yellow','purple','black'].flatMap(c=>Object.keys(SUPPLY[c]).map(v=>({c,v:+v,price:price(S,c,+v),left:left(S,c,+v),active:inUse(S,c)})));
+ return `<h2>Kauppa</h2><p class="mut">Jäljellä olevat ostettavat ainesosat ja hinnat. Kauppa on tässä vain tarkasteltavissa.</p><div class="inventory">${items.map(it=>`<div class="stockitem ${!it.left||!it.active?'soldout':''}" tabindex="0" data-tip="b:${it.c}:${it.v}">${chipHtml(it)}<div><b>${cname(it)}</b><span class="mut">${it.price} ostorahaa</span><strong>${it.left} kpl</strong><span class="mut">${!it.active?'Avautuu kierroksella '+(it.c==='yellow'?2:3):!it.left?'Loppuunmyyty':S.over||S.round===9?'Ei ostovaihetta':'Ostettavissa'}</span></div></div>`).join('')}</div>`;
+}
+const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
+function resultsHtml(){
+ const ps=G.standings(),top=ps[0],winners=ps.filter(p=>p.score===top.score&&p.finalPos===top.finalPos);
+ const header=`<tr><th>Tilasto</th>${ps.map(p=>`<th style="border-top:4px solid ${PCOL[p.i]}">${esc(p.name)}</th>`).join('')}</tr>`;
+ const row=(label,fn,total=false)=>`<tr class="${total?'total':''}"><td>${label}</td>${ps.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`;
+ const table=(rows)=>`<div class="tablewrap"><table class="results">${header}${rows}</table></div>`;
+ const round9=p=>p.stats.rounds.find(r=>r.round===9);
+ const keys=Object.keys(SCORE_LABELS).filter(k=>k!=='previous'||ps.some(p=>p.stats.points.previous));
+ const finalKeys=keys.filter(k=>k!=='previous'&&(ps.some(p=>round9(p)?.sources[k])||['pot','money','rubies'].includes(k)));
+ const missed=ps.some(p=>p.stats.fromRound>1);
+ const ranking=`<table><tr><th>Sija</th><th>Pelaaja</th><th>Loppupisteet</th><th>Viimeinen pisteytysruutu</th></tr>${ps.map((p,i)=>{const rank=ps.findIndex(x=>x.score===p.score&&x.finalPos===p.finalPos)+1;return `<tr><td>${rank}.</td><td><span class="dot" style="display:inline-block;background:${PCOL[p.i]}"></span> ${esc(p.name)}</td><td><b>${p.score} p</b></td><td>${SPACES[p.finalPos??0][0]}</td></tr>`}).join('')}</table>`;
+ return `<h2>🏆 ${winners.map(p=>esc(p.name)).join(' ja ')} ${winners.length>1?'jakoivat voiton!':'voitti!'}</h2><div class="tablewrap">${ranking}</div>
+ ${missed?'<p class="resultnote">Peliä jatkettiin vanhasta tallennuksesta. Tilastot kattavat vain kierrokset uuden version käyttöönotosta lähtien; aiemmat pisteet on mukana kokonaispisteissä.</p>':''}
+ <section class="resultsection"><h3>Loppupisteytys – kierros 9</h3><p>Aiempien kierrosten pisteisiin lisätään viimeisen kierroksen padan pisteet ja bonukset. Viimeisellä kierroksella aineosia ei osteta: 5 ostorahaa antaa 1 pisteen. Jokaista 2 jäljellä olevaa rubiinia kohti saa 1 pisteen. Vain täydet ryhmät lasketaan. Jos pata räjähti ilman suojaa, pelaaja sai valita padan pisteiden ja ostorahan muuntamisen välillä.</p>
+ ${table(row('Pisteet kierrosten 1–8 jälkeen',p=>round9(p)?.start??'–')+row('Padan pisteytysruutu: ostoraha / pisteet',p=>p.stats.final?`${p.stats.final.money} / ${p.stats.final.vp}`:'–')+row('Padan pisteytysvalinta',p=>{const f=p.stats.final;return !f?'–':f.doVP&&f.doBuy?'Molemmat':f.doVP?'Pisteet':'Ostoraha'})+row('Rubiinit ennen muunnosta',p=>p.stats.final?.rubiesBefore??'–')+finalKeys.map(k=>row(SCORE_LABELS[k],p=>'+'+(round9(p)?.sources[k]||0))).join('')+row('Kierros 9 yhteensä',p=>'+'+(round9(p)?.points||0))+row('Loppupisteet',p=>p.score,true))}
+ <p class="mut">Tasapisteissä voittaa viimeisellä kierroksella pisimmälle edennyt (pisteytysruutu); jos sekin on sama, sijoitus jaetaan.</p></section>
+ <section class="resultsection"><h3>Mistä koko pelin pisteet koostuivat?</h3>${table(keys.map(k=>row(SCORE_LABELS[k],p=>p.stats.points[k]||0)).join('')+row('Yhteensä',p=>p.score,true))}</section>
+ <section class="resultsection"><h3>Kaikki nostetut ainesosat</h3><p class="mut">Mukana jokainen pussista tehty nosto, myös erikoisnostot ja takaisin palautetut merkit. Sama merkki voi tulla lasketuksi uudelleen.</p>${table(COLORS.flatMap(c=>Object.keys(SUPPLY[c]).map(v=>row(chipHtml(chip(c,+v))+' '+cname(chip(c,+v)),p=>p.stats.draws[c+':'+v]||0))).join('')+row('Nostoja yhteensä',p=>sum(p.stats.draws),true))}</section>
+ <section class="resultsection"><h3>Nopat ja heittotulokset</h3>${table(Object.keys(DIE_LABELS).map(k=>row(DIE_LABELS[k],p=>p.stats.dice[k]||0)).join('')+row('Heittoja yhteensä',p=>sum(p.stats.dice),true))}</section>
+ <section class="resultsection"><h3>Muut pelitilastot</h3>${table(row('Padan räjähdyksiä',p=>p.stats.explosions)+row('Kierroksia ilman räjähdystä',p=>p.stats.rounds.filter(r=>!r.exploded).length)+row('Pullon käyttökertoja',p=>p.stats.flaskUses)+row('Pullon täyttökertoja',p=>p.stats.flaskRefills)+row('Ostettuja ainesosia',p=>p.stats.bought)+row('Ostoksiin käytetty raha',p=>p.stats.spent)+row('Paras padan ostoraha',p=>Math.max(0,...p.stats.rounds.map(r=>r.money)))+row('Ainesosia pelin lopussa',p=>p.bag.length+p.pot.length+p.aside.length)+row('Pisaran loppusijainti',p=>p.droplet)+(S.side==='B'?row('Koeputken loppusijainti',p=>p.tube):''))}</section>
+ <section class="resultsection"><h3>Pistekehitys kierroksittain</h3><p class="mut">Kumulatiiviset pisteet (kierroksella saadut pisteet sulkeissa).</p>${table(Array.from({length:9},(_,i)=>row('Kierros '+(i+1),p=>{const r=p.stats.rounds.find(r=>r.round===i+1);return r?`${r.total} (+${r.points})${r.exploded?' 💥':''}`:'–'})).join(''))}</section>`;
+}
+function renderModal(refresh=false){
+ const el=$('#modal');
+ if(!modal){el.innerHTML='';return}
+ const scroll=refresh?el.querySelector('.modal')?.scrollTop||0:0;
+ el.innerHTML=`<div class="overlay"><div class="modal ${modal.big?'big':''}" role="dialog" aria-modal="true">${modal.html()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary" data-act="close">${modal.ok||'Sulje'}</button></div></div></div>`;
+ if(refresh)el.querySelector('.modal').scrollTop=scroll;else el.querySelector('[data-act=close]').focus({preventScroll:true});
+}
+const blocking=[];
+function showBlocking(m){return new Promise(res=>{blocking.push({...m,res});if(!modal){modal=blocking[0];renderModal()}})}
+function closeModal(){
+ hideTip();const m=modal;modal=null;
+ if(m&&m.res){blocking.splice(blocking.indexOf(m),1);m.res()}
+ modal=blocking[0]||null;renderModal();
+}
+
+/* ---- pelin ja näkymän yhteys ---- */
+function hooks(g){
+ const live=()=>g===gen;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ return{
+  choose(p,q){if(!live())return never();buySel=[];view=p.i;return new Promise(res=>{pending={p,q,res};render()})},
+  update(){if(live())render()},
+  focus(p){if(live()&&!turn){view=p.i;render()}},
+  collect(list){if(!live())return never();
+   const human=list.find(e=>e.active&&!e.p.bot);
+   return new Promise(res=>{turn={list,res,phase:'choose',fresh:turn?turn.fresh:[]};
+    if(S.players[view].bot){const h=S.players.find(p=>!p.bot);if(h)view=h.i}
+    render();if(!human)setTimeout(res,speed)})},
+  async reveal(list){if(!live())return never();turn.phase='reveal';render();
+   await wait(list.some(e=>e.active&&!e.p.bot)?speed*3.5:speed*2);if(!live())return never();turn.phase='place'},
+  async drawn(p){if(!live())return never();turn.fresh.push(p.i)},
+  async stopped(p){if(!live())return never();render();if(!p.bot&&p.exploded)await showBlocking({ok:'Jatka',html:()=>`<h2>💥 ${esc(p.name)}, patasi räjähti!</h2><p>Viimeinen merkki: ${chipHtml(p.pot[p.pot.length-1])}</p>`});if(!live())return never()},
+  async brewEnd(){if(!live())return never();render();await wait(speed*2);if(!live())return never();turn=null},
+  async roundStart(){if(!live())return never();save()},
+  async card(id){if(!live())return never();render();const c=CARDS[id];await showBlocking({ok:'Aloita kierros',html:()=>`<h2>Kierros ${S.round}</h2><div class="fcard" style="border-color:${c[0]==='P'?'#8a45ad':'#2675c9'}"><h2>${c[1]}</h2><p>${c[2]}</p></div>${S.round===2?'<p>Keltainen kirja avautuu.</p>':S.round===3?'<p>Violetti kirja avautuu.</p>':S.round===6?'<p>Jokaisen pussiin lisätään valkoinen 1.</p>':''}`});if(!live())return never()},
+  async report(title,lines){if(!live())return never();render();await showBlocking({ok:'Jatka',html:()=>`<h2>${esc(title)}</h2>${lines.map(l=>`<p style="margin:4px 0">${withRuby(esc(l))}</p>`).join('')}`});if(!live())return never()},
+  async end(st){if(!live())return never();forget();render();await showBlocking({big:true,ok:'Sulje',html:resultsHtml})}
+ };
+}
+function startGame(state){
+ gen++;S=state;allPots=false;potOrder=[];turn=null;pending=null;modal=null;blocking.length=0;renderModal();
+ G=Game(S,hooks(gen));view=S.start;render();
+ G.run().catch(e=>{console.error(e);showBlocking({html:()=>`<h2>Pelissä tapahtui virhe</h2><p>${esc(e.message)}</p><p>Kerro tämä teksti Claudelle. Voit jatkaa valikosta kierroksen alusta.</p>`})});
+}
+function answer(v){const r=pending.res;pending=null;r(v)}
+
+document.addEventListener('click',e=>{
+ if(e.target.classList?.contains('overlay')&&modal?.dismissible){closeModal();return}
+ const br=e.target.closest('[data-brew]');
+ if(br&&turn&&turn.phase==='choose'){const[i,a]=br.dataset.brew.split(':');const en=turn.list.find(x=>x.p.i===+i);if(!en.active||en.choice)return;view=+i;
+  if(!en.options.some(o=>o.id===a))return;en.choice=a;
+  render();if(turn.list.every(x=>!x.active||x.choice))turn.res();return}
+ const b=e.target.closest('button');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;const d=b.dataset;
+ if(d.opt!==undefined&&pending){answer(d.opt);render();return}
+ if(d.buy!==undefined){const it=pending.q.items[+d.buy];const i=buySel.indexOf(it);if(i>=0)buySel.splice(i,1);else{buySel=buySel.filter(x=>x.c!==it.c);buySel.push(it)}render();return}
+ if(d.view!==undefined){view=+d.view;render();return}
+ switch(d.act){
+  case'buyok':{const sel=buySel.map(x=>({c:x.c,v:x.v}));buySel=[];answer(sel);render();break}
+  case'close':closeModal();break;
+  case'allpots':allPots=!allPots;if(allPots)potOrder=[view,...S.players.filter(p=>p.i!==view).map(p=>p.i)];render();break;
+  case'board':case'books':case'shop':case'results':if(!modal){modal={big:d.act!=='books',dismissible:true,live:d.act==='board'||d.act==='shop',html:{board:scoreboard,books:booksHtml,shop:shopHtml,results:resultsHtml}[d.act]};renderModal()}break;
+  case'quit':if(!modal){modal={ok:'Takaisin peliin',html:()=>`<h2>Valikko</h2><p>Peli tallentuu jokaisen kierroksen alussa.</p><button data-act="tosetup">Lopeta ja palaa aloitukseen</button>`};renderModal()}break;
+  case'tosetup':blocking.length=0;showSetup();break;
+  case'count':setup.count=+d.n;showSetup();break;
+  case'all':for(const c in setup.series)setup.series[c]=+d.n;showSetup();break;
+  case'rand':for(const c in setup.series)setup.series[c]=1+Math.floor(Math.random()*4);showSetup();break;
+  case'side':setup.side=d.v;showSetup();break;
+  case'start':startGame(newGame({series:setup.series,side:setup.side,players:setup.players.slice(0,setup.count).map((p,i)=>({name:p.name.trim()||'Pelaaja '+(i+1),bot:p.bot}))}));break;
+  case'resume':{const s=load();if(s){s.card&&(s.card=0);startGame(s)}break}
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal?.dismissible)closeModal()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.name!==undefined)setup.players[+t.dataset.name].name=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.bot!==undefined)setup.players[+t.dataset.bot].bot=t.value==='1';if(t.dataset.series){setup.series[t.dataset.series]=+t.value;showSetup()}});
+showSetup();
+</script>
+
+</body></html>

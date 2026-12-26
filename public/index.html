@@ -1,0 +1,685 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Puoskarin pata</title>
+<meta name="claude:search" content="Suomenkielinen pussinrakennuslautapeli selaimessa. Nosta ainesosia pussista pataan, varo räjähdystä ja osta uusia merkkejä. 2-4 pelaajaa samalla laitteella ihmisiä tai botteja vastaan.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* Asettelu: yläpalkki, vasemmalla pata + toimintonapit, oikealla pelaajat, pussi ja loki */
+:root{--bg:#f3efe4;--panel:#fffdf7;--ink:#22201c;--mut:#6b6558;--line:#d9d0ba;--acc:#7a3e8e;--accink:#fff;--pot:#b96a3c;--brew:#a9d9c4;--space:#d6f0e3;--danger:#b3261e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17151b;--panel:#211e27;--ink:#efeae0;--mut:#a9a2b3;--line:#3a3544;--acc:#b47ccc;--accink:#1b1020;--pot:#8a4a28;--brew:#2f6a57;--space:#cfeadd;--danger:#ff7a70;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17151b;--panel:#211e27;--ink:#efeae0;--mut:#a9a2b3;--line:#3a3544;--acc:#b47ccc;--accink:#1b1020;--pot:#8a4a28;--brew:#2f6a57;--space:#cfeadd;--danger:#ff7a70;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 24px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.2;margin:0 0 8px}
+h1{font-size:26px}h2{font-size:20px}h3{font-size:16px}
+button,select,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:40px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.top h1{margin-right:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:761px){.cols .stack>.actions{order:-1}.cols .stack>.cardline{order:-2}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.actions{max-height:55vh;overflow:auto;position:sticky;bottom:env(safe-area-inset-bottom,0px);z-index:5;box-shadow:0 -6px 16px #0003}}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mut{color:var(--mut);font-size:13px}
+.potcanvas>svg{display:block;width:100%;height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-variant-numeric:tabular-nums}
+.stats b{font-size:17px}
+.danger{color:var(--danger);font-weight:700}
+.chip{position:relative;display:inline-block;width:34px;height:34px;border-radius:50%;border:2px solid #0006;flex:none}
+.chip>svg{position:absolute;left:15%;top:12%;width:66%;height:66%}
+.val{position:absolute;right:-5px;bottom:-4px;width:17px;height:17px;border-radius:50%;background:#fff;color:#111;border:1px solid #000;font:800 11px/15px Inter,system-ui,sans-serif;text-align:center}
+.white{background:#f4f4ee;color:#222}.orange{background:#ef8a1d;color:#1c1100}.green{background:#3f9d3a;color:#fff}.blue{background:#2675c9;color:#fff}.red{background:#cf3026;color:#fff}.yellow{background:#f4cc2b;color:#241c00}.purple{background:#8a45ad;color:#fff}.black{background:#22222a;color:#fff}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{display:flex;align-items:center;gap:8px;text-align:left}
+.plist button{width:100%;display:flex;gap:8px;align-items:center;text-align:left;margin-bottom:6px}
+.plist button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.log{max-height:200px;overflow:auto;font-size:13px;color:var(--mut)}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.shop button{display:flex;gap:8px;align-items:center;padding:8px}
+.shop button[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.overlay{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20;padding:max(12px,env(safe-area-inset-top,0px)) 12px}
+.modal{background:var(--panel);border-radius:14px;padding:18px;width:min(560px,100%);max-height:100%;overflow:auto}
+.modal.big{width:min(1100px,100%)}
+.fcard{border:3px solid;border-radius:12px;padding:18px;text-align:center;margin-bottom:14px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.setup{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.prow{display:flex;gap:8px;margin-bottom:8px}.prow input{flex:1;min-width:0}
+.series{display:grid;grid-template-columns:110px 130px minmax(0,1fr);gap:8px 10px;align-items:center}
+@media(max-width:560px){.series{grid-template-columns:100px minmax(0,1fr)}.series .mut{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.newchip{animation:drop .35s ease-out}@keyframes drop{from{opacity:.2;transform:translateY(-14px)}}}
+.brow{border-top:1px solid var(--line);padding:8px 0;display:flex;flex-direction:column;gap:6px}
+.bname{min-width:0;overflow-wrap:anywhere}.bst{margin-left:auto}
+.ready{color:#2f9e57;font-weight:700}
+@media(prefers-reduced-motion:no-preference){.reveal{animation:drop .35s ease-out}}
+.tubes{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+.tube{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid var(--line);border-radius:4px 4px 14px 14px;padding:4px 0;min-height:76px;min-width:0}
+.tb{height:24px;display:flex;align-items:center}.tube .chip{width:22px;height:22px}.tube .val{width:13px;height:13px;font-size:9px;line-height:11px}
+.vpi{background:#f0dcae;color:#3a2b05;border-radius:3px;padding:0 5px;font-weight:700}.rubyi{width:1.05em;height:1.05em;vertical-align:-.15em;display:inline-block}
+.tdots{display:flex;flex-direction:column;gap:2px}
+.pdot{width:16px;height:16px;border-radius:50%;color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#tip{position:fixed;z-index:30;max-width:min(300px,calc(100vw - 16px));background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:10px;padding:10px 12px;font-size:13px;box-shadow:0 8px 24px #0005;pointer-events:none}
+#tip hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+.shop button[aria-disabled="true"]{opacity:.4;cursor:default}
+
+/* Usean padan näkymä ja tilastot */
+.wrap.allpots{max-width:1600px}
+.pots{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.pots.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pots .potbox{min-width:0;padding:10px}
+.pots.multi .potcanvas>svg{max-height:34vh}
+.pots.three .potcanvas>svg{max-height:24vh}
+.pots.four .potcanvas>svg{max-height:32vh}
+
+@media(max-width:760px){.pots.multi .potcanvas>svg{max-height:40vh}.pots.four .potcanvas>svg{max-height:28vh}}
+.pots.four .stats{gap:4px 10px;font-size:12px}
+.pots.four .stats b{font-size:14px}
+.pots.four h2{font-size:17px}
+.potbox.current{box-shadow:inset 0 0 0 1px var(--acc)}
+[data-tip]{cursor:help}
+.bagchip{display:inline-flex;align-items:center;gap:4px;padding:3px;border-radius:6px}
+.bagchip:hover,.bagchip:focus-visible{background:var(--bg)}
+.inventory{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:10px}
+.stockitem{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
+.stockitem.soldout{opacity:.55}
+.stockitem .mut{display:block}
+.resultsection{margin-top:22px}
+.resultsection h3{margin-bottom:8px}
+.results td:not(:first-child),.results th:not(:first-child){text-align:right}
+.results th:first-child,.results td:first-child{text-align:left}
+.results tr.total{font-weight:700;background:var(--bg)}
+.results td:first-child .chip{width:26px;height:26px;vertical-align:middle;margin-right:8px}
+.resultnote{border-left:3px solid var(--acc);padding:8px 12px;background:var(--bg);border-radius:6px}
+@media(max-width:550px){.pots.four .potbox{padding:5px}.pots.four .stats{font-size:11px;gap:3px 6px}.pots.four .stats b{font-size:12px}.pots.four h2{font-size:14px}.results td,.results th{padding:5px}}
+
+/* Padan tilatiedot: koko laudan levyinen pata, ruutu ylhäällä ja pullo alaoikealla. */
+.potbox{display:block;position:relative;container-type:inline-size}
+.potstage{position:relative;min-width:0;width:100%;isolation:isolate}
+.potstage>.pothead,.potstage>.potscore,.potstage>.flaskrail,.potstage>.potfoot{position:absolute;z-index:2}
+.potstage>.pothead{top:0;left:0;max-width:37%;align-items:flex-start}
+.potstage>.potscore{top:0;right:0}
+.potstage>.flaskrail{bottom:0;right:0}
+.potstage>.potfoot{bottom:0;left:0;max-width:31%}
+.potstage .pothead-title{display:block;max-width:100%}
+.potstage .pothead-title h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{display:block;font-size:12px}
+.potstage .pothead .row{gap:4px}
+.potstage .potscore{max-width:85px}
+.potstage .potscore>svg{width:60px;height:60px}
+.potstage .flaskrail{width:58px}
+.potextra{margin-top:5px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.potstage.crowded>.potfoot{display:none}
+.potextra.rubyoverflow{display:block}
+.potextra.rubyoverflow .ruby-display{max-width:100%}
+@container(max-width:520px){
+ .potstage .pothead h2{font-size:17px}
+ .potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{font-size:10px}
+ .potstage .bombstat{font-size:16px;gap:4px}
+ .potstage .bombstat .chip{width:26px;height:26px}
+ .potstage .potscore{max-width:60px}
+ .potstage .potscore .mut{font-size:11px}
+ .potstage .potscore>svg{width:48px;height:48px}
+ .potstage .flaskrail{width:45px;padding:2px}
+ .potstage .ruby-stack{font-size:13px}
+ .potstage .ruby-count{font-size:12px}
+ .potstage .ruby-count b{font-size:14px}
+}
+@container(max-width:330px){
+ .potstage{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head score" "canvas canvas" "foot flask";gap:2px 6px}
+ .potstage>.pothead,.potstage>.potscore,.potstage>.flaskrail,.potstage>.potfoot{position:static;max-width:none;min-width:0}
+ .potstage>.pothead{grid-area:head}
+ .potstage>.potscore{grid-area:score;max-width:52px;justify-self:end}
+ .potstage>.potscore>svg{width:38px;height:38px}
+ .potstage>.potcanvas{grid-area:canvas;width:100%}
+ .potstage>.flaskrail{grid-area:flask;width:38px;align-self:end}
+ .potstage>.potfoot{grid-area:foot;align-self:end}
+ .potstage .pothead h2{white-space:normal;font-size:14px}
+ .potstage .pothead-title .mut,.potstage .stopmark,.potstage .pothead-title .danger{font-size:10px}
+ .potstage .bombstat{font-size:13px}
+ .potstage .bombstat .chip{width:22px;height:22px}
+}
+
+.pothead{grid-area:head;min-width:0;display:flex;flex-direction:column;gap:6px;align-self:start}
+.pothead h2{margin:0;overflow-wrap:anywhere}
+.pothead-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bombstat{display:inline-flex;align-items:center;gap:7px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.bombstat .chip{width:32px;height:32px}
+.potscore{grid-area:score;display:flex;flex-direction:column;align-items:center;justify-self:end;text-align:center;gap:2px;max-width:90px;line-height:1.15}
+.potscore .mut{font-weight:600}
+.potscore>svg{width:64px;height:64px;display:block;flex:none}
+.potcanvas{grid-area:canvas;min-width:0;width:100%;align-self:center;justify-self:stretch}
+.flaskrail{grid-area:flask;align-self:end;justify-self:end;display:flex;justify-content:center;align-items:center;width:64px;border-radius:12px;padding:4px}
+.flaskrail>svg{width:100%;max-width:60px;height:auto;display:block}
+.potfoot{grid-area:foot;min-width:0;align-self:end;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.ruby-display{max-width:100%;min-width:0}
+.ruby-stack{display:flex;flex-wrap:wrap;align-items:center;padding:3px .63em 3px 1px;max-width:100%;font-size:15px;row-gap:4px}
+.ruby-gem{display:block;flex:0 0 2.1em;width:2.1em;height:2.1em;margin-inline-end:-.63em;transform:rotate(var(--tilt));transform-origin:center}
+.ruby-gem>.rubyi{display:block;width:100%;height:100%}
+.ruby-count{font-variant-numeric:tabular-nums;line-height:1.3}
+.ruby-count b{font-size:17px}
+.pots.four .ruby-count{font-size:12px}
+.pots.four .ruby-count b{font-size:14px}
+.potfoot .row{margin-top:5px}
+.stopmark{font-weight:700;color:var(--mut);font-size:13px}
+.plist .seat-info{flex:1;min-width:0}
+.plist .seat-name{font-weight:600;overflow-wrap:anywhere}
+.plist .seat-star{color:#d9a400;font-size:1.1em;margin-left:4px;white-space:nowrap}
+.plist .seat-score{flex:none;white-space:nowrap;align-self:center;font-variant-numeric:tabular-nums}
+.plist button[data-view]{padding:6px 10px;margin-bottom:4px;min-height:36px}
+.plist button[data-view]:last-child{margin-bottom:0}
+.plist button[data-act="allpots"]{width:auto;margin:0;min-height:34px;padding:5px 8px;font-size:13px}
+
+.pots.four .bombstat{font-size:15px;gap:4px}
+.pots.four .bombstat .chip{width:25px;height:25px}
+.pots.four .potscore>svg{width:51px;height:51px}
+.pots.four .potscore{max-width:64px}
+.pots.four .potscore .mut{font-size:11px}
+.pots.four .flaskrail{width:47px;padding:2px}
+@media(max-width:550px){
+ .pots.four .potbox{gap:4px}
+ .pots.four .potscore>svg{width:39px;height:39px}
+ .pots.four .potscore{max-width:46px}
+ .pots.four .flaskrail{width:35px;padding:1px}
+ .pots.four .bombstat{font-size:13px}
+ .pots.four .bombstat .chip{width:22px;height:22px}
+ .pots.four .pothead-title .mut,.pots.four .stopmark{font-size:10px}
+ .pots.four .pothead{gap:3px}
+ .plist .seat-score{font-size:12px}
+}
+
+/* Verkkopelin aloitus ja odotushuone */
+.online-settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center}
+.online-settings label{display:flex;align-items:center;gap:8px}
+.online-settings select{width:100%;min-width:0}
+.room-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.room-code{font-size:clamp(28px,7vw,46px);letter-spacing:.14em;color:var(--acc)}
+.room-seat{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.room-seat:last-child{border-bottom:0}
+.room-seat .mut:first-of-type{margin-left:auto}
+.room-seat.empty{color:var(--mut);font-style:italic}
+.net-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;margin-bottom:8px}
+.net-tag{font-size:13px;font-weight:600;letter-spacing:.03em}
+</style>
+<div id="app"></div><div id="modal"></div><div id="tip" role="tooltip" hidden></div>
+<script src="/engine.js"></script>
+<script>
+/* ===== Näkymä ===== */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const PCOL=['#d23b3b','#2f7fd6','#2f9e57','#d9a400'];
+const HEX={white:['#f4f4ee','#222'],orange:['#ef8a1d','#1c1100'],green:['#3f9d3a','#fff'],blue:['#2675c9','#fff'],red:['#cf3026','#fff'],yellow:['#f4cc2b','#241c00'],purple:['#8a45ad','#fff'],black:['#22222a','#fff']};
+/* omat ainesosakuvat (ruudukko 24x24); --hole = merkin taustaväri */
+const ICON={
+ orange:'<path d="M11 7q0-4 4-5l1 2q-2 1-2 3z"/><ellipse cx="7" cy="14" rx="5" ry="7"/><ellipse cx="17" cy="14" rx="5" ry="7"/><ellipse cx="12" cy="14" rx="4.5" ry="8" stroke="var(--hole)" stroke-width="1.2"/>',
+ green:'<path d="M9 11L4 7 2 10M9 13L3 12 1 16M9 15l-5 2-1 5M10 16l-2 4 1 3M15 11l5-4 2 3M15 13l6-1 2 4M15 15l5 2 1 5M14 16l2 4-1 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="12" cy="15" rx="4.5" ry="5.5"/><circle cx="12" cy="8" r="3"/>',
+ blue:'<path d="M3 11a8 8 0 0 1 15-3l5 8q-6-1-10 1l-1 4H7l-1-4q-3-2-3-6z"/><circle cx="10" cy="10" r="3.2" fill="var(--hole)"/><path d="M15 13l5 2" stroke="var(--hole)" stroke-width="1.2"/>',
+ red:'<path d="M2 13C2 6 7 2 12 2s10 4 10 11q-10 3-20 0z"/><path d="M9 15h6l1 6q-4 2-8 0z"/><g fill="var(--hole)"><circle cx="8" cy="8" r="2"/><circle cx="15" cy="7" r="1.6"/><circle cx="17" cy="11.5" r="1.4"/><circle cx="11" cy="11.5" r="1.2"/></g>',
+ yellow:'<path d="M12 8C7 7 4 5 4 1q6 0 8 6 2-6 8-6 0 4-8 7z"/><path d="M7 11q5-5 10 0 1 5-2 7l3 5-4-2-2-3-2 3-4 2 3-5q-3-2-2-7z"/><g fill="var(--hole)"><circle cx="10" cy="13" r="1.2"/><circle cx="14" cy="13" r="1.2"/></g>',
+ purple:'<path d="M4 22V11a8 8 0 0 1 16 0v11l-3-2.5-2.5 2.5-2.5-2.5L9.5 22 7 19.5z"/><g fill="var(--hole)"><ellipse cx="9" cy="10" rx="1.7" ry="2.4"/><ellipse cx="15" cy="10" rx="1.7" ry="2.4"/></g>',
+ black:'<path d="M11 9Q4 2 1 5q0 7 9 9-6 1-5 7 5 1 7-5 2 6 7 5 1-6-5-7 9-2 9-9-3-3-10 4z"/><ellipse cx="12" cy="13" rx="1.6" ry="7" stroke="var(--hole)" stroke-width="1"/><path d="M11 7L8 2M13 7l3-5" stroke="currentColor" stroke-width="1.3" fill="none"/>',
+ white:'<circle cx="10" cy="15" r="8"/><path d="M13 6l4 3-2 3-4-3z"/><path d="M16 8q1-5 5-4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M21 1v2M23 4h-2M19 2l1 1" stroke="currentColor" stroke-width="1.3"/>'
+};
+const icon=(c,x,y,size)=>`<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" overflow="visible" style="color:${HEX[c][1]};--hole:${HEX[c][0]}">${ICON[c]}</svg>`;
+/* merkki: kuva + arvo pienessä kulmamerkissä */
+const chipHtml=(c,plain,noTitle=false)=>`<span class="chip ${c.c}" ${plain||noTitle?'':`title="${cname(c)}"`}>${icon(c.c,'15%','12%','66%').replace('<svg ','<svg aria-hidden="true" ')}${plain?'':`<span class="val">${c.v}</span>`}</span>`;
+const RUBY='<svg class="rubyi" viewBox="0 0 20 20" aria-label="rubiini" role="img"><path d="M5 2h10l4 6-9 11L1 8z" fill="#d1242f" stroke="#7d0f16" stroke-width="1"/><path d="M5 2l2 6-6 0M15 2l-2 6h6M7 8l3 11 3-11z" fill="none" stroke="#ff9aa0" stroke-width=".8"/></svg>';
+const withRuby=html=>html.replace(/♦\s?/g,RUBY).replace(/(\d+) rubiinia/g,'$1 '+RUBY);
+let S=null,G=null,gen=0,view=0,allPots=false,potOrder=[],turn=null,pending=null,modal=null,buySel=[],speed=450;
+const never=()=>new Promise(()=>{});
+const humans=()=>S.players.filter(p=>!p.bot).length;
+const save=()=>{try{localStorage.setItem('puoskari',JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem('puoskari'))}catch(e){return null}};
+const forget=()=>{try{localStorage.removeItem('puoskari')}catch(e){}};
+
+/* ---- aloitusvalikko ---- */
+const setup={count:3,players:[{name:'Pelaaja 1',bot:false},{name:'Botti Berta',bot:true},{name:'Botti Konsta',bot:true},{name:'Botti Dora',bot:true}],series:{green:1,blue:1,red:1,yellow:1,purple:1},side:'A'};
+function showSetup(){
+ gen++;S=null;modal=null;pending=null;turn=null;hideTip();renderModal();
+ const saved=load();
+ $('#app').innerHTML=`<div class="setup">
+ <h1>Puoskarin pata</h1>
+ <div class="box"><h2>Pelaa kavereiden kanssa</h2><p class="mut">Luo verkkohuone tai liity koodilla eri selaimista.</p><div class="row"><button class="primary" data-act="net-menu">Verkkopeli</button>${storedNet()?'<button data-act="net-resume">Palaa verkkohuoneeseen</button>':''}</div></div>
+ <h2>Paikallinen peli</h2>
+ ${saved&&!saved.over?`<div class="box row"><span style="margin-right:auto">Keskeneräinen peli: kierros ${saved.round}/9</span><button class="primary" data-act="resume">Jatka kierroksen alusta</button></div>`:''}
+ <div class="box"><h2>Pelaajat</h2>
+  <div class="row" style="margin-bottom:10px">${[2,3,4].map(n=>`<button data-act="count" data-n="${n}" class="${setup.count===n?'primary':''}">${n} pelaajaa</button>`).join('')}</div>
+  ${setup.players.slice(0,setup.count).map((p,i)=>`<div class="prow"><span class="dot" style="background:${PCOL[i]};align-self:center"></span><input id="name${i}" data-name="${i}" value="${esc(p.name)}" maxlength="18" aria-label="Pelaajan ${i+1} nimi"><select data-bot="${i}" aria-label="Pelaajan ${i+1} tyyppi"><option value="0" ${p.bot?'':'selected'}>Ihminen</option><option value="1" ${p.bot?'selected':''}>Botti</option></select></div>`).join('')}
+ </div>
+ <div class="box"><h2>Ainesosakirjat</h2>
+  <div class="row" style="margin-bottom:10px"><span class="mut">Kaikki sarjaan:</span>${[1,2,3,4].map(n=>`<button data-act="all" data-n="${n}">${n}</button>`).join('')}<button data-act="rand">Arvo</button></div>
+  <div class="series">${['green','blue','red','yellow','purple'].map(c=>`<b>${chipHtml({c,v:1},true)} ${FI[c][0].toUpperCase()+FI[c].slice(1)}</b><select data-series="${c}" aria-label="${FI[c]} sarja">${[1,2,3,4].map(n=>`<option value="${n}" ${setup.series[c]===n?'selected':''}>Sarja ${n}</option>`).join('')}</select><span class="mut">${BOOK[c][setup.series[c]-1]} Hinta ${PRICE[c][setup.series[c]-1].join(' / ')}.</span>`).join('')}</div>
+  <p class="mut">Oranssi ja musta kirja ovat aina mukana. Mustan kirjan puoli valitaan pelaajamäärän mukaan.</p>
+ </div>
+ <div class="box"><h2>Padan puoli</h2><div class="row"><button data-act="side" data-v="A" class="${setup.side==='A'?'primary':''}">Peruspata</button><button data-act="side" data-v="B" class="${setup.side==='B'?'primary':''}">Koeputkipuoli</button></div></div>
+ <button class="primary" data-act="start" style="font-size:18px">Aloita peli</button></div>`;
+}
+
+/* ---- pata ---- */
+const SPOS=(()=>{const out=[];let th=0.2;const gap=39;const r=t=>20+43*t/(2*Math.PI);
+ for(let i=0;i<SPACES.length;i++){out.push([r(th)*Math.cos(th),r(th)*Math.sin(th)]);let len=0;while(len<gap){th+=.005;len+=r(th)*.005}}return out})();
+const RMAX=Math.max(...SPOS.map(([x,y])=>Math.hypot(x,y)))+28;
+function spaceGlyph(i,highlight=false,showZero=false){
+ const[m,v,ru]=SPACES[i];
+ return `<circle r="18" fill="var(--space)" stroke="${highlight?'#e0a100':'#4c8a74'}" stroke-width="${highlight?4:1}"/><text y="-2" text-anchor="middle" font-size="14" font-weight="700" fill="#14382c">${m}</text>${v||showZero?`<rect x="-9" y="3" width="18" height="12" rx="2" fill="#f0dcae"/><text y="12.5" text-anchor="middle" font-size="11" fill="#3a2b05">${v}</text>`:''}${ru?'<path d="M14-17l7 6-7 8-6-8z" fill="#d1242f" stroke="#fff" stroke-width="1"/>':''}`;
+}
+function potSvg(p){
+ const sc=G.scorePos(p),start=G.startPos(p);let h=`<svg viewBox="${-RMAX-6} ${-RMAX-6} ${2*RMAX+12} ${2*RMAX+12}" role="img" aria-label="${esc(p.name)}: pata"><circle r="${RMAX+4}" fill="var(--pot)"/><circle r="${RMAX-5}" fill="var(--brew)"/>`;
+ SPACES.forEach(([m,v,ru],i)=>{const[x,y]=SPOS[i];
+  h+=`<g data-tip="s:${p.i}:${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${spaceGlyph(i,i===sc)}</g>`});
+ const mark=(i,fill,label,title)=>{const[x,y]=SPOS[i];return `<g transform="translate(${x} ${y})"><title>${title}</title><circle r="15" fill="${fill}" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" fill="#fff">${label}</text></g>`};
+ h+=mark(p.droplet,PCOL[p.i],'💧','Pisara');
+ if(p.rats)h+=mark(start,'#6d625a','🐀','Rotta');
+ p.pot.forEach((c,k)=>{const[x,y]=SPOS[c.pos];const bg=HEX[c.c][0];
+  h+=`<g data-tip="c:${p.i}:${k}" tabindex="0" transform="translate(${x} ${y})"><g class="${turn&&turn.fresh.includes(p.i)&&k===p.pot.length-1?'newchip':''}"><circle r="17.5" fill="${bg}" stroke="#000a" stroke-width="2"/>${icon(c.c,-12,-13,22)}<circle cx="11" cy="11" r="8" fill="#fff" stroke="#000" stroke-width="1.2"/><text x="11" y="15.5" text-anchor="middle" font-size="13" font-weight="800" fill="#111">${c.v}</text></g></g>`});
+ return h+'</svg>';
+}
+function bagHtml(p){
+ const m={};for(const c of p.bag){const k=c.c+c.v;(m[k]=m[k]||{c,n:0}).n++}
+ return Object.values(m).sort((a,b)=>COLORS.indexOf(a.c.c)-COLORS.indexOf(b.c.c)||a.c.v-b.c.v).map(x=>`<span class="bagchip" tabindex="0" data-tip="b:${x.c.c}:${x.c.v}" aria-label="${cname(x.c)}, ${x.n} kappaletta">${chipHtml(x.c,false,true)}<span>×${x.n}</span></span>`).join('');
+}
+function actionHtml(){
+ if(!pending&&net?.data?.waiting)return `<div class="box actions"><h3>Odotetaan</h3><span class="mut">${esc(net.data.waiting)}</span></div>`;
+ if(!pending)return turn?brewHtml():`<div class="box actions"><span class="mut">${net?'Peli etenee palvelimella…':'Odota, botit pelaavat…'}</span></div>`;
+ const{p,q}=pending;
+ let h=`<div class="box actions" style="border:2px solid ${PCOL[p.i]}"><h3>${withRuby(esc(q.title))}</h3>`;
+ if(q.kind==='buy'){
+  const spent=buySel.reduce((a,x)=>a+x.price,0);
+  h+=`<p class="mut">Osta 1–2 merkkiä, eri värisiä. Käytetty ${spent}/${q.money}. Voittopisteitä sinulla ${p.score}.</p><div class="shop">${q.items.map((it,k)=>{const sel=buySel.includes(it);const dis=!sel&&(!it.left||it.price>q.money||buySel.length>=2&&!buySel.some(x=>x.c===it.c)||spent-(buySel.find(x=>x.c===it.c)?.price||0)+it.price>q.money);return `<button data-buy="${k}" data-tip="b:${it.c}:${it.v}" aria-pressed="${sel}" aria-disabled="${dis}">${chipHtml(it)}<span><b>${it.price}</b><br><span class="mut">${it.left?it.left+' jäljellä':'loppu'}</span></span></button>`}).join('')}</div><div class="row" style="margin-top:10px"><button class="primary" data-act="buyok">${buySel.length?'Osta '+buySel.map(cname).join(' + '):'En osta mitään'}</button></div>`;
+ }else{
+  h+=`<div class="opts">${q.options.map(o=>`<button data-opt="${o.id}" class="${o.primary?'primary':''}" ${o.disabled?'disabled':''}>${o.chip?chipHtml(o.chip):''}${withRuby(esc(o.label))}</button>`).join('')}</div>`;
+ }
+ return h+'</div>';
+}
+function brewHtml(){
+ const{list,phase}=turn;
+ const title=phase==='choose'?'Hämmentäkää pussit!':phase==='reveal'?'Valinnat paljastettu':'Keitetään…';
+ return `<div class="box actions"><h3>${title}</h3>${list.map(e=>{const p=e.p;let st,btn='';
+  if(!e.active)st=p.exploded?'<span class="danger">💥 Räjähti</span>':'<span class="stopmark">✋ Jäi tähän</span>';
+  else if(phase==='choose'){
+   if(e.choice){st='<span class="ready">✓ Valmis</span>'}
+   else{st='<span class="mut">Miettii…</span>';btn=(!net||p.i===net.data.you?e.options:[]).map(o=>`<button data-brew="${p.i}:${o.id}" class="${o.primary?'primary':''}">${esc(o.label)}</button>`).join('')}
+  }else st=e.choice==='flask'?'<span class="ready">🧪 Käyttää pullon</span>':e.drawn?`<span class="row reveal">${chipHtml(e.drawn)}<b>${cname(e.drawn)}</b></span>`:e.choice==='stop'?'<span class="stopmark reveal">✋ Jäi tähän</span>':'<span class="ready">✓</span>';
+  return `<div class="brow"><div class="row"><span class="dot" style="background:${PCOL[p.i]}"></span><b class="bname">${esc(p.name)}</b><span class="mut">valkoiset ${G.whites(p)}/${G.limit(p)}</span><span class="bst">${st}</span></div>${btn?`<div class="opts">${btn}</div>`:''}</div>`}).join('')}</div>`;
+}
+/* koeputkirata: kaikkien paikat */
+function tubesHtml(){
+ if(S.side!=='B')return'';
+ return `<div class="box"><h3>Koeputkirata</h3><div class="tubes">${TUBES.map((b,i)=>`<div class="tube" title="${i?tubeText(i):'Lähtö'}"><span class="tb">${!b?'·':b[0]==='ruby'?RUBY:b[0]==='vp'?'<span class="vpi">'+b[1]+'</span>':chipHtml(chip(b[1],b[2]))}</span><span class="tdots">${S.players.filter(p=>p.tube===i).map(p=>`<span class="pdot" style="background:${PCOL[p.i]}" title="${esc(p.name)}">${esc(initial(p))}</span>`).join('')}</span></div>`).join('')}</div><p class="mut">Numero = voittopisteet, ${RUBY} = rubiini, pyöreä merkki = ainesosa pussiin.</p></div>`;
+}
+const initial=p=>p.name.replace(/^Botti /,'')[0]||'?';
+
+/* ---- vihjeet ---- */
+function effectText(c){
+ if(c==='white')return'Ei erikoisvaikutusta. Lasketaan räjähdysrajaan.';
+ if(c==='orange')return'Ei erikoisvaikutusta.';
+ if(c==='black')return S.players.length===2?'Yhtä monta kuin vastustajalla (vähintään 1): pisara +1. Enemmän: lisäksi rubiini.':'Enemmän kuin yhdellä naapurilla: pisara +1. Enemmän kuin molemmilla: lisäksi rubiini.';
+ return BOOK[c][S.series[c]-1];
+}
+const ingredientTip=(c,v)=>`<b>${cname({c,v})}${S.series[c]?' · sarja '+S.series[c]:''}</b><br>${effectText(c)}`;
+const spaceText=i=>{const[m,v,r]=SPACES[i];return `ostoraha ${m}, voittopisteet ${v}, ${r?RUBY+' rubiini':'ei rubiinia'}`};
+function tipHtml(key){
+ const[t,a,b]=key.split(':');
+ if(t==='b')return ingredientTip(a,+b);
+ if(t==='a')return '<b>Aloittaja</b>';
+ const p=S.players[+a];
+ if(t==='n')return seatLabel(p);
+ if(t==='s')return `<b>Ruutu ${SPACES[+b][0]}</b><br>${spaceText(+b)}`;
+ const c=p.pot[+b];if(!c)return'';
+ return `${ingredientTip(c.c,c.v)}<hr><b>Tämä ruutu:</b> ${spaceText(c.pos)}<br><span class="mut">Jos tämä jää viimeiseksi, pisteytät seuraavan ruudun: ${spaceText(Math.min(LAST,c.pos+1))}.</span>`;
+}
+let tipKey=null;
+function hideTip(){tipKey=null;const t=$('#tip');if(t)t.hidden=true}
+function showTip(el){
+ if(!S)return;const key=el.dataset.tip,html=tipHtml(key);if(!html)return;
+ const t=$('#tip');tipKey=key;t.innerHTML=html;t.hidden=false;
+ const r=el.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+ t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';
+ t.style.top=(r.top-h-8>8?r.top-h-8:Math.min(innerHeight-h-8,r.bottom+8))+'px';
+}
+for(const ev of ['pointerover','focusin','click'])document.addEventListener(ev,e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el)showTip(el);else hideTip()},true);
+document.addEventListener('pointerout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip()},true);
+document.addEventListener('focusout',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&!el.contains(e.relatedTarget))hideTip();else if(e.target.matches?.('button[data-view]'))hideTip()},true);
+document.addEventListener('focusin',e=>{if(e.target.matches?.('button[data-view]')){const name=e.target.querySelector('.seat-name');if(name)showTip(name)}},true);
+addEventListener('scroll',hideTip,true);
+
+function potionSvg(full){
+ const title=full?'Pullo täysi – käyttövalmis':'Pullo tyhjä – täytettävä';
+ return `<svg viewBox="0 0 56 76" role="img" aria-label="${title}"><title>${title}</title>
+ <path d="M21 15h14v18c0 3 2 6 6 10 5 5 9 10 9 17 0 10-10 14-22 14S6 70 6 60c0-7 4-12 9-17 4-4 6-7 6-10Z" fill="#d9f2ee" fill-opacity=".72" stroke="#39766e" stroke-width="2.5" stroke-linejoin="round"/>
+ ${full?`<path d="M10 55c0-3 3-7 5-9 5-2 9 0 13 1 4 1 8 1 13-1 3 3 5 6 5 9v5c0 7-8 10-18 10S10 67 10 60Z" fill="#bf223b"/><path d="M15 46c5-2 9 0 13 1 4 1 8 1 13-1" fill="none" stroke="#f77983" stroke-width="2" stroke-linecap="round"/><circle cx="34" cy="59" r="2.4" fill="#ffb5a9" opacity=".8"/><circle cx="23" cy="64" r="1.5" fill="#ffb5a9" opacity=".7"/>`:''}
+ <path d="M23 20v14c0 5-5 10-8 15M12 57c-1 3 0 7 3 9" fill="none" stroke="white" stroke-opacity=".95" stroke-width="2.6" stroke-linecap="round"/>
+ <rect x="18" y="12" width="20" height="7" rx="2.5" fill="#d9f2ee" stroke="#39766e" stroke-width="2"/>
+ <path d="M21 4h14l2 9H19Z" fill="#b77c48" stroke="#734728" stroke-width="2" stroke-linejoin="round"/><path d="M23 6h2m5 3h3" stroke="#f0c894" stroke-width="1.4" stroke-linecap="round"/>
+ </svg>`;
+}
+function stoppedDuringBrew(p){
+ const e=turn?.list.find(x=>x.p.i===p.i);
+ return !!e&&!p.exploded&&(!e.active||(turn.phase!=='choose'&&e.choice==='stop'));
+}
+function rubiesHtml(p){
+ const tilts=[-12,9,-4,15,-9,4,-15,11];
+ const icons=Array.from({length:p.rubies},(_,i)=>`<span class="ruby-gem" style="--tilt:${tilts[(i+p.i)%tilts.length]}deg">${RUBY}</span>`).join('');
+ return `<div class="ruby-display">${icons?`<div class="ruby-stack" aria-hidden="true">${icons}</div>`:''}<div class="ruby-count">Rubiinit <b>${p.rubies}</b></div></div>`;
+}
+function potCard(v){
+ const w=G.whites(v),lim=G.limit(v),pos=G.scorePos(v),sp=SPACES[pos];
+ const overflow=v.rubies>4;
+ return `<div class="box potbox ${v.i===view?'current':''}" style="border-top:5px solid ${PCOL[v.i]}">
+ <div class="potstage ${overflow?'crowded':''}">
+  <div class="pothead"><div class="pothead-title"><h2 title="${esc(v.name)}">${esc(v.name)}${v.bot?' 🤖':''}</h2>${allPots&&v.i===view?'<span class="mut">Valittu</span>':''}${v.exploded?'<span class="danger">💥 Räjähti</span>':stoppedDuringBrew(v)?'<span class="stopmark">✋ Jäi tähän</span>':''}</div>
+   <div class="row"><span class="bombstat" aria-label="Valkoiset ${w}/${lim}" title="Valkoisten merkkien summa / räjähdysraja">${chipHtml(chip('white',1),true,true)}<b class="${w>=lim-1?'danger':''}">${w}/${lim}</b></span>${v.protect?`<span>🛡 ${v.protect}</span>`:''}</div>
+  </div>
+  <div class="potscore" data-tip="s:${v.i}:${pos}" tabindex="0" aria-label="Nykyinen ruutu: ${sp[0]} ostorahaa, ${sp[1]} voittopistettä${sp[2]?', rubiini':''}"><span class="mut">Nykyinen ruutu</span><svg viewBox="-23 -23 46 46" aria-hidden="true">${spaceGlyph(pos,true,true)}</svg></div>
+  <div class="potcanvas">${potSvg(v)}</div>
+  <div class="flaskrail" title="${v.flask?'Pullo täysi':'Pullo tyhjä'}">${potionSvg(v.flask)}</div>
+  ${overflow?'':`<div class="potfoot">${rubiesHtml(v)}</div>`}
+ </div>
+ ${overflow||v.aside.length?`<div class="potextra ${overflow?'rubyoverflow':''}">${v.aside.length?`<div class="row">Sivussa: ${v.aside.map(c=>chipHtml(c)).join('')}</div>`:''}${overflow?rubiesHtml(v):''}</div>`:''}
+ </div>`;
+}
+function seatLabel(p){
+ const ns=neighborIndices(S,p).map(i=>S.players[i]);
+ return 'Naapurit: '+ns.map(q=>esc(q.name)).join(', ');
+}
+function render(){
+ if(!S)return;hideTip();
+ const v=S.players[view];
+ const card=S.card?CARDS[S.card]:null;
+ const w=G.whites(v),lim=G.limit(v);
+ const bad=v.bag.filter(c=>c.c==='white'&&w+c.v>lim).length;
+ const keep=$('.log')?.scrollTop||0;
+ $('#app').innerHTML=`<div class="wrap ${allPots?'allpots':''}">${net?`<div class="net-top"><span class="net-tag">Huone ${esc(net.session.code)} · Sinä: ${esc(net.data.yourName)}</span><span class="mut" id="net-status">Yhteys kunnossa</span></div>`:''}<div class="top"><h1>Puoskarin pata</h1><b>Kierros ${S.round}/9</b><button class="primary" data-act="board">Pistelauta</button><button data-act="books">Kirjat</button><button data-act="shop">Kauppa</button>${S.over?'<button data-act="results">Tulokset ja tilastot</button>':''}<button data-act="quit">Valikko</button></div>
+ <div class="cols"><div class="stack">
+  ${card?`<div class="box cardline"><b style="color:${card[0]==='P'?'var(--acc)':'#2f7fd6'}">🔮 ${card[1]}.</b> ${card[2]}</div>`:''}
+  <div class="pots ${allPots?'multi':''} ${allPots&&S.players.length===4?'four':allPots&&S.players.length===3?'three':''}">${(allPots?potOrder.map(i=>S.players[i]):[v]).map(potCard).join('')}</div>
+  ${S.over?'':actionHtml()}
+ </div><div class="stack">
+  <div class="box plist"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">Pelaajat</h3><button data-act="allpots" aria-pressed="${allPots}">${allPots?'Näytä yksi pata':'Näytä kaikki padat'}</button></div>${S.players.map(x=>`<button data-view="${x.i}" aria-pressed="${x.i===view}"><span class="dot" style="background:${PCOL[x.i]}"></span><span class="seat-info"><span class="seat-name" data-tip="n:${x.i}">${esc(x.name)}</span>${x.i===S.start?`<span class="seat-star" data-tip="a:${x.i}" role="img" aria-label="Aloittaja">★</span>`:''}</span><span class="seat-score">${x.score} p · ${RUBY}${x.rubies}${x.exploded?' 💥':''}${stoppedDuringBrew(x)?' ✋':''}</span></button>`).join('')}</div>
+  <div class="box"><h3>Pussissa (${v.bag.length})</h3><div class="row">${bagHtml(v)}</div>${v.bag.length?`<p class="mut">Seuraava merkki räjäyttää: ${bad}/${v.bag.length}</p>`:''}</div>
+  ${tubesHtml()}
+  <div class="box"><h3>Tapahtumat</h3><div class="log">${S.log.map(l=>`<div>${withRuby(esc(l))}</div>`).join('')}</div></div>
+ </div></div></div>`;
+ $('.log').scrollTop=keep;if(turn)turn.fresh=[];
+ if(modal?.live)renderModal(true);
+}
+
+/* ---- ponnahdusikkunat ---- */
+function scoreboard(){
+ const cells=[];for(let n=1;n<=50;n++){ /* laita kuten pistelaudalla: reunaa myötäpäivään vasemmasta alakulmasta */
+  let c,r;if(n<=11){c=0;r=12-n}else if(n<=26){c=n-12;r=0}else if(n<=37){c=14;r=n-26}else{c=51-n;r=12}
+  cells.push({n,c,r})}
+ const W=56,H=42;
+ let h=`<svg viewBox="0 0 ${15*W} ${13*H}" style="width:100%;height:auto;display:block" role="img" aria-label="Pistelauta">`;
+ for(const{n,c,r}of cells){h+=`<rect x="${c*W+2}" y="${r*H+2}" width="${W-4}" height="${H-4}" rx="5" fill="#f0dfbc" stroke="#8a6a35"/><text x="${c*W+8}" y="${r*H+17}" font-size="${n%5?13:17}" font-weight="${n%5?500:800}" fill="#4a3308">${n}</text>`;
+  if(TAILS.includes(n%50))h+=`<text x="${c*W+W-4}" y="${r*H+16}" text-anchor="middle" font-size="17">🐀</text>`}
+ const at={};for(const p of S.players){const k=p.score?((p.score-1)%50)+1:0;(at[k]=at[k]||[]).push(p)}
+ for(const[k,list]of Object.entries(at)){const cell=cells[k-1];const bx=cell?cell.c*W:2*W,by=cell?cell.r*H:10*H;
+  list.forEach((p,j)=>{const x=bx+13+(j%2)*28,y=by+27+(j>1?-13:0);h+=`<circle cx="${x}" cy="${y}" r="11" fill="${PCOL[p.i]}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(p.name.replace(/^Botti /,'')[0]||'?')}</text>`})}
+ h+=`<text x="${2*W}" y="${11*H+6}" font-size="13" fill="var(--mut)">0 = lähtö</text><text x="${7.5*W}" y="${3*H}" text-anchor="middle" font-size="30" font-weight="700" fill="var(--ink)">Kierros ${S.round} / 9</text>`;
+ const extra={2:'Keltainen kirja',3:'Violetti kirja',6:'+1 valkoinen',9:'Loppupisteet'};
+ for(let n=1;n<=9;n++){const x=(1.8+(n-1)*1.42)*W,y=(n%2?4.6:6.2)*H;h+=`<circle cx="${x}" cy="${y}" r="25" fill="${n===S.round?'#f2a900':n<S.round?'#9b917c':'#f0dfbc'}" stroke="#8a6a35" stroke-width="2"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="22" font-weight="800" fill="#2d1f00">${n===S.round?'🔥':''}${n}</text>${extra[n]?`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="11" fill="var(--ink)">${extra[n]}</text>`:''}`}
+ h+='</svg>';
+ const top=Math.max(...S.players.map(p=>p.score));
+ return `<h2>Pistelauta</h2>${h}${tubesHtml()}<div class="tablewrap"><table><tr><th>Pelaaja</th><th>Pisteet</th><th>${RUBY} Rubiinit</th><th>Pisara</th><th>Pullo</th><th>Rotanhäntiä kärkeen</th></tr>${[...S.players].sort((a,b)=>b.score-a.score).map(p=>`<tr><td><span class="dot" style="background:${PCOL[p.i]};display:inline-block"></span> ${esc(p.name)}</td><td><b>${p.score}</b></td><td>${RUBY} ${p.rubies}</td><td>${p.droplet}</td><td>${p.flask?'täysi':'tyhjä'}</td><td>${tailsBetween(p.score,top)}</td></tr>`).join('')}</table></div>`;
+}
+function booksHtml(){
+ return `<h2>Tämän pelin kirjat</h2><div class="tablewrap">${['orange','green','blue','red','yellow','purple','black'].map(c=>{const s=S.series[c]||1;const txt=c==='orange'?'Ei erikoisvaikutusta.':c==='black'?(S.players.length===2?'Yhtä monta kuin vastustajalla (vähintään 1): pisara +1. Enemmän: pisara +1 ja rubiini.':'Enemmän kuin yhdellä naapurilla: pisara +1. Enemmän kuin molemmilla: lisäksi rubiini.'):BOOK[c][s-1];return `<p>${chipHtml({c,v:1},true)} <b>${FI[c]}${S.series[c]?' · sarja '+s:''}</b>${inUse(S,c)?'':' (avautuu myöhemmin)'} — hinta ${PRICE[c][s-1].join(' / ')}<br>${txt}</p>`}).join('')}</div>`;
+}
+function shopHtml(){
+ const items=['orange','green','blue','red','yellow','purple','black'].flatMap(c=>Object.keys(SUPPLY[c]).map(v=>({c,v:+v,price:price(S,c,+v),left:left(S,c,+v),active:inUse(S,c)})));
+ return `<h2>Kauppa</h2><p class="mut">Jäljellä olevat ostettavat ainesosat ja hinnat. Kauppa on tässä vain tarkasteltavissa.</p><div class="inventory">${items.map(it=>`<div class="stockitem ${!it.left||!it.active?'soldout':''}" tabindex="0" data-tip="b:${it.c}:${it.v}">${chipHtml(it)}<div><b>${cname(it)}</b><span class="mut">${it.price} ostorahaa</span><strong>${it.left} kpl</strong><span class="mut">${!it.active?'Avautuu kierroksella '+(it.c==='yellow'?2:3):!it.left?'Loppuunmyyty':S.over||S.round===9?'Ei ostovaihetta':'Ostettavissa'}</span></div></div>`).join('')}</div>`;
+}
+const sum=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
+function resultsHtml(){
+ const ps=G.standings(),top=ps[0],winners=ps.filter(p=>p.score===top.score&&p.finalPos===top.finalPos);
+ const header=`<tr><th>Tilasto</th>${ps.map(p=>`<th style="border-top:4px solid ${PCOL[p.i]}">${esc(p.name)}</th>`).join('')}</tr>`;
+ const row=(label,fn,total=false)=>`<tr class="${total?'total':''}"><td>${label}</td>${ps.map(p=>`<td>${fn(p)}</td>`).join('')}</tr>`;
+ const table=(rows)=>`<div class="tablewrap"><table class="results">${header}${rows}</table></div>`;
+ const round9=p=>p.stats.rounds.find(r=>r.round===9);
+ const keys=Object.keys(SCORE_LABELS).filter(k=>k!=='previous'||ps.some(p=>p.stats.points.previous));
+ const finalKeys=keys.filter(k=>k!=='previous'&&(ps.some(p=>round9(p)?.sources[k])||['pot','money','rubies'].includes(k)));
+ const missed=ps.some(p=>p.stats.fromRound>1);
+ const ranking=`<table><tr><th>Sija</th><th>Pelaaja</th><th>Loppupisteet</th><th>Viimeinen pisteytysruutu</th></tr>${ps.map((p,i)=>{const rank=ps.findIndex(x=>x.score===p.score&&x.finalPos===p.finalPos)+1;return `<tr><td>${rank}.</td><td><span class="dot" style="display:inline-block;background:${PCOL[p.i]}"></span> ${esc(p.name)}</td><td><b>${p.score} p</b></td><td>${SPACES[p.finalPos??0][0]}</td></tr>`}).join('')}</table>`;
+ return `<h2>🏆 ${winners.map(p=>esc(p.name)).join(' ja ')} ${winners.length>1?'jakoivat voiton!':'voitti!'}</h2><div class="tablewrap">${ranking}</div>
+ ${missed?'<p class="resultnote">Peliä jatkettiin vanhasta tallennuksesta. Tilastot kattavat vain kierrokset uuden version käyttöönotosta lähtien; aiemmat pisteet on mukana kokonaispisteissä.</p>':''}
+ <section class="resultsection"><h3>Loppupisteytys – kierros 9</h3><p>Aiempien kierrosten pisteisiin lisätään viimeisen kierroksen padan pisteet ja bonukset. Viimeisellä kierroksella aineosia ei osteta: 5 ostorahaa antaa 1 pisteen. Jokaista 2 jäljellä olevaa rubiinia kohti saa 1 pisteen. Vain täydet ryhmät lasketaan. Jos pata räjähti ilman suojaa, pelaaja sai valita padan pisteiden ja ostorahan muuntamisen välillä.</p>
+ ${table(row('Pisteet kierrosten 1–8 jälkeen',p=>round9(p)?.start??'–')+row('Padan pisteytysruutu: ostoraha / pisteet',p=>p.stats.final?`${p.stats.final.money} / ${p.stats.final.vp}`:'–')+row('Padan pisteytysvalinta',p=>{const f=p.stats.final;return !f?'–':f.doVP&&f.doBuy?'Molemmat':f.doVP?'Pisteet':'Ostoraha'})+row('Rubiinit ennen muunnosta',p=>p.stats.final?.rubiesBefore??'–')+finalKeys.map(k=>row(SCORE_LABELS[k],p=>'+'+(round9(p)?.sources[k]||0))).join('')+row('Kierros 9 yhteensä',p=>'+'+(round9(p)?.points||0))+row('Loppupisteet',p=>p.score,true))}
+ <p class="mut">Tasapisteissä voittaa viimeisellä kierroksella pisimmälle edennyt (pisteytysruutu); jos sekin on sama, sijoitus jaetaan.</p></section>
+ <section class="resultsection"><h3>Mistä koko pelin pisteet koostuivat?</h3>${table(keys.map(k=>row(SCORE_LABELS[k],p=>p.stats.points[k]||0)).join('')+row('Yhteensä',p=>p.score,true))}</section>
+ <section class="resultsection"><h3>Kaikki nostetut ainesosat</h3><p class="mut">Mukana jokainen pussista tehty nosto, myös erikoisnostot ja takaisin palautetut merkit. Sama merkki voi tulla lasketuksi uudelleen.</p>${table(COLORS.flatMap(c=>Object.keys(SUPPLY[c]).map(v=>row(chipHtml(chip(c,+v))+' '+cname(chip(c,+v)),p=>p.stats.draws[c+':'+v]||0))).join('')+row('Nostoja yhteensä',p=>sum(p.stats.draws),true))}</section>
+ <section class="resultsection"><h3>Nopat ja heittotulokset</h3>${table(Object.keys(DIE_LABELS).map(k=>row(DIE_LABELS[k],p=>p.stats.dice[k]||0)).join('')+row('Heittoja yhteensä',p=>sum(p.stats.dice),true))}</section>
+ <section class="resultsection"><h3>Muut pelitilastot</h3>${table(row('Padan räjähdyksiä',p=>p.stats.explosions)+row('Kierroksia ilman räjähdystä',p=>p.stats.rounds.filter(r=>!r.exploded).length)+row('Pullon käyttökertoja',p=>p.stats.flaskUses)+row('Pullon täyttökertoja',p=>p.stats.flaskRefills)+row('Ostettuja ainesosia',p=>p.stats.bought)+row('Ostoksiin käytetty raha',p=>p.stats.spent)+row('Paras padan ostoraha',p=>Math.max(0,...p.stats.rounds.map(r=>r.money)))+row('Ainesosia pelin lopussa',p=>p.bag.length+p.pot.length+p.aside.length)+row('Pisaran loppusijainti',p=>p.droplet)+(S.side==='B'?row('Koeputken loppusijainti',p=>p.tube):''))}</section>
+ <section class="resultsection"><h3>Pistekehitys kierroksittain</h3><p class="mut">Kumulatiiviset pisteet (kierroksella saadut pisteet sulkeissa).</p>${table(Array.from({length:9},(_,i)=>row('Kierros '+(i+1),p=>{const r=p.stats.rounds.find(r=>r.round===i+1);return r?`${r.total} (+${r.points})${r.exploded?' 💥':''}`:'–'})).join(''))}</section>`;
+}
+function renderModal(refresh=false){
+ const el=$('#modal');
+ if(!modal){el.innerHTML='';return}
+ const scroll=refresh?el.querySelector('.modal')?.scrollTop||0:0;
+ el.innerHTML=`<div class="overlay"><div class="modal ${modal.big?'big':''}" role="dialog" aria-modal="true">${modal.html()}<div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary" data-act="close">${modal.ok||'Sulje'}</button></div></div></div>`;
+ if(refresh)el.querySelector('.modal').scrollTop=scroll;else el.querySelector('[data-act=close]').focus({preventScroll:true});
+}
+const blocking=[];
+function showBlocking(m){return new Promise(res=>{blocking.push({...m,res});if(!modal){modal=blocking[0];renderModal()}})}
+function closeModal(){
+ hideTip();const m=modal;
+ if(net&&m?.netBarrier){netAction('ack',m.netBarrier,null);return}
+ modal=null;
+ if(m&&m.res){blocking.splice(blocking.indexOf(m),1);m.res()}
+ modal=blocking[0]||null;renderModal();
+}
+
+/* ---- pelin ja näkymän yhteys ---- */
+function hooks(g){
+ const live=()=>g===gen;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ return{
+  choose(p,q){if(!live())return never();buySel=[];view=p.i;return new Promise(res=>{pending={p,q,res};render()})},
+  update(){if(live())render()},
+  focus(p){if(live()&&!turn){view=p.i;render()}},
+  collect(list){if(!live())return never();
+   const human=list.find(e=>e.active&&!e.p.bot);
+   return new Promise(res=>{turn={list,res,phase:'choose',fresh:turn?turn.fresh:[]};
+    if(S.players[view].bot){const h=S.players.find(p=>!p.bot);if(h)view=h.i}
+    render();if(!human)setTimeout(res,speed)})},
+  async reveal(list){if(!live())return never();turn.phase='reveal';render();
+   await wait(list.some(e=>e.active&&!e.p.bot)?speed*3.5:speed*2);if(!live())return never();turn.phase='place'},
+  async drawn(p){if(!live())return never();turn.fresh.push(p.i)},
+  async stopped(p){if(!live())return never();render();if(!p.bot&&p.exploded)await showBlocking({ok:'Jatka',html:()=>`<h2>💥 ${esc(p.name)}, patasi räjähti!</h2><p>Viimeinen merkki: ${chipHtml(p.pot[p.pot.length-1])}</p>`});if(!live())return never()},
+  async brewEnd(){if(!live())return never();render();await wait(speed*2);if(!live())return never();turn=null},
+  async roundStart(){if(!live())return never();save()},
+  async card(id){if(!live())return never();render();const c=CARDS[id];await showBlocking({ok:'Aloita kierros',html:()=>`<h2>Kierros ${S.round}</h2><div class="fcard" style="border-color:${c[0]==='P'?'#8a45ad':'#2675c9'}"><h2>${c[1]}</h2><p>${c[2]}</p></div>${S.round===2?'<p>Keltainen kirja avautuu.</p>':S.round===3?'<p>Violetti kirja avautuu.</p>':S.round===6?'<p>Jokaisen pussiin lisätään valkoinen 1.</p>':''}`});if(!live())return never()},
+  async report(title,lines){if(!live())return never();render();await showBlocking({ok:'Jatka',html:()=>`<h2>${esc(title)}</h2>${lines.map(l=>`<p style="margin:4px 0">${withRuby(esc(l))}</p>`).join('')}`});if(!live())return never()},
+  async end(st){if(!live())return never();forget();render();await showBlocking({big:true,ok:'Sulje',html:resultsHtml})}
+ };
+}
+function startGame(state){
+ gen++;S=state;allPots=false;potOrder=[];turn=null;pending=null;modal=null;blocking.length=0;renderModal();
+ G=Game(S,hooks(gen));view=S.start;render();
+ G.run().catch(e=>{console.error(e);showBlocking({html:()=>`<h2>Pelissä tapahtui virhe</h2><p>${esc(e.message)}</p><p>Kerro tämä teksti Claudelle. Voit jatkaa valikosta kierroksen alusta.</p>`})});
+}
+function answer(v){if(net){if(pending)netAction('answer',pending.id,v);return}const r=pending.res;pending=null;r(v)}
+
+document.addEventListener('click',e=>{
+ if(e.target.classList?.contains('overlay')&&modal?.dismissible){closeModal();return}
+ const br=e.target.closest('[data-brew]');
+ if(br&&turn&&turn.phase==='choose'){const[i,a]=br.dataset.brew.split(':');const en=turn.list.find(x=>x.p.i===+i);if(!en||!en.active||en.choice)return;
+  if(net){if(+i===net.data.you&&en.options.some(o=>o.id===a))netAction('brew',turn.id,a);return}
+  view=+i;
+  if(!en.options.some(o=>o.id===a))return;en.choice=a;
+  render();if(turn.list.every(x=>!x.active||x.choice))turn.res();return}
+ const b=e.target.closest('button');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;const d=b.dataset;
+ if(netControls(d))return;
+ if(d.opt!==undefined&&pending){answer(d.opt);render();return}
+ if(d.buy!==undefined){const it=pending.q.items[+d.buy];const i=buySel.indexOf(it);if(i>=0)buySel.splice(i,1);else{buySel=buySel.filter(x=>x.c!==it.c);buySel.push(it)}render();return}
+ if(d.view!==undefined){view=+d.view;render();return}
+ switch(d.act){
+  case'buyok':{const sel=buySel.map(x=>({c:x.c,v:x.v}));buySel=[];answer(sel);render();break}
+  case'close':closeModal();break;
+  case'allpots':allPots=!allPots;if(allPots)potOrder=[view,...S.players.filter(p=>p.i!==view).map(p=>p.i)];render();break;
+  case'board':case'books':case'shop':case'results':if(!modal){modal={big:d.act!=='books',dismissible:true,live:d.act==='board'||d.act==='shop',html:{board:scoreboard,books:booksHtml,shop:shopHtml,results:resultsHtml}[d.act]};renderModal()}break;
+  case'quit':if(!modal){modal={ok:'Takaisin peliin',html:()=>net?`<h2>Valikko</h2><p>Verkkohuone jää palvelimelle ja voit palata samassa selaimen välilehdessä. Peli odottaa valintojasi.</p><button data-act="tosetup">Palaa aloitukseen</button>`:`<h2>Valikko</h2><p>Peli tallentuu jokaisen kierroksen alussa.</p><button data-act="tosetup">Lopeta ja palaa aloitukseen</button>`};renderModal()}break;
+  case'tosetup':if(net)stopNet();blocking.length=0;showSetup();break;
+  case'count':setup.count=+d.n;showSetup();break;
+  case'all':for(const c in setup.series)setup.series[c]=+d.n;showSetup();break;
+  case'rand':for(const c in setup.series)setup.series[c]=1+Math.floor(Math.random()*4);showSetup();break;
+  case'side':setup.side=d.v;showSetup();break;
+  case'start':startGame(newGame({series:setup.series,side:setup.side,players:setup.players.slice(0,setup.count).map((p,i)=>({name:p.name.trim()||'Pelaaja '+(i+1),bot:p.bot}))}));break;
+  case'resume':{const s=load();if(s){s.card&&(s.card=0);startGame(s)}break}
+ }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal?.dismissible)closeModal()});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.name!==undefined)setup.players[+t.dataset.name].name=t.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.bot!==undefined)setup.players[+t.dataset.bot].bot=t.value==='1';if(t.dataset.series){setup.series[t.dataset.series]=+t.value;showSetup()}});
+/* ===== Verkkopeli: sama näkymä, auktoritatiivinen palvelin ===== */
+let net=null,netBusy=false;
+const NET_KEY='puoskari-online-v1',NET_ACTIVE='puoskari-online-active';
+function storedNet(){try{return JSON.parse(sessionStorage.getItem(NET_KEY))||null}catch{return null}}
+function storeNet(session){try{if(session)sessionStorage.setItem(NET_KEY,JSON.stringify(session));else sessionStorage.removeItem(NET_KEY)}catch{}}
+function netError(message){const el=$('#online-error');if(el){el.textContent=message;el.hidden=!message}else{const n=$('#net-status');if(n)n.textContent=message}}
+function netStatus(message='Yhteys kunnossa'){const n=$('#net-status');if(n)n.textContent=message}
+const sleepNet=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(url,{session=null,body,signal}={}){
+ const headers={};if(session)headers.Authorization='Bearer '+session.token;
+ if(body!==undefined)headers['Content-Type']='application/json';
+ const response=await fetch(url,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),signal,cache:'no-store'});
+ let data;try{data=await response.json()}catch{throw new Error('Palvelin ei vastannut. Yritä uudelleen.')}
+ if(!response.ok){const e=new Error(data.error||'Pyyntö epäonnistui.');e.status=response.status;throw e}
+ return data;
+}
+function stopNet(clear=false){
+ if(net){net.alive=false;net.controller?.abort();try{sessionStorage.removeItem(NET_ACTIVE)}catch{}}
+ net=null;netBusy=false;if(clear)storeNet(null);
+ modal=null;blocking.length=0;pending=null;turn=null;S=null;G=null;renderModal();
+}
+function onlineMenu(code=''){
+ gen++;stopNet();hideTip();
+ const saved=storedNet();
+ $('#app').innerHTML=`<div class="setup online-menu"><div class="row"><h1 style="margin-right:auto">Verkkopeli</h1><button data-act="net-local">Paikallinen peli</button></div>
+ <p class="mut">Luo huone tai liity ystävän huonekoodilla. Kaikki käyttävät samaa palvelimen osoitetta.</p>
+ ${saved?`<div class="box row"><b>Viimeisin huone: ${esc(saved.code)}</b><button class="primary" data-act="net-resume">Palaa huoneeseen</button></div>`:''}
+ <div class="box"><h2>Oma pelaajanimi</h2><input id="net-name" maxlength="18" placeholder="Nimesi" autocomplete="nickname" value="${esc(setup.players[0].name)}" style="width:100%"></div>
+ <div class="box"><h2>Liity huoneeseen</h2><div class="row"><input id="net-code" maxlength="6" placeholder="HUONEKOODI" aria-label="Huonekoodi" value="${esc(code)}" style="text-transform:uppercase;flex:1;min-width:0"><button class="primary" data-act="net-join">Liity</button></div></div>
+ <div class="box"><h2>Luo uusi huone</h2><div class="online-settings"><label for="net-count">Pelaajapaikkoja</label><select id="net-count">${[2,3,4].map(n=>`<option value="${n}" ${n===setup.count?'selected':''}>${n} pelaajaa</option>`).join('')}</select>
+ <label for="net-side">Padan puoli</label><select id="net-side"><option value="A" ${setup.side==='A'?'selected':''}>Peruspata</option><option value="B" ${setup.side==='B'?'selected':''}>Koeputkipuoli</option></select>
+ ${['green','blue','red','yellow','purple'].map(c=>`<label for="net-series-${c}">${chipHtml(chip(c,1),true)} ${FI[c]}</label><select id="net-series-${c}" aria-label="${FI[c]} kirjasarja">${[1,2,3,4].map(n=>`<option value="${n}" ${setup.series[c]===n?'selected':''}>Sarja ${n}</option>`).join('')}</select>`).join('')}</div>
+ <p class="mut">Huoneen luoja päättää asetukset. Vapaat paikat voi täyttää boteilla pelin alkaessa.</p><button class="primary" data-act="net-create">Luo huone</button></div>
+ <p id="online-error" class="danger" role="alert" hidden></p>
+ </div>`;
+}
+function lobbyHtml(d){
+ const remaining=d.settings.count-d.members.length;
+ const link=location.origin+location.pathname+'?room='+encodeURIComponent(d.code);
+ $('#app').innerHTML=`<div class="setup online-menu"><div class="row"><h1 style="margin-right:auto">Odotushuone</h1><span id="net-status" class="mut">Yhteys kunnossa</span></div>
+ <div class="box room-card"><span class="mut">Huonekoodi</span><strong class="room-code">${esc(d.code)}</strong><div class="row"><button data-act="net-copy">Kopioi kutsulinkki</button><button data-act="net-copy-code">Kopioi koodi</button></div><input id="invite-link" readonly value="${esc(link)}" aria-label="Kutsulinkki" style="width:100%;margin-top:8px"></div>
+ <div class="box"><h2>Pelaajat (${d.members.length}/${d.settings.count})</h2>
+ ${d.members.map((p,i)=>`<div class="room-seat"><span class="dot" style="background:${PCOL[i]}"></span><b>${esc(p.name)}</b>${p.host?'<span class="mut">Huoneen luoja</span>':''}${p.name===d.yourName?'<span class="mut">Sinä</span>':''}</div>`).join('')}
+ ${Array.from({length:remaining},()=>'<div class="room-seat empty">Avoin pelaajapaikka</div>').join('')}</div>
+ <div class="box"><h3>Peliasetukset</h3><div>${d.settings.side==='B'?'Koeputkipuoli':'Peruspata'}</div><div class="row">${Object.entries(d.settings.series).map(([c,n])=>`<span>${chipHtml(chip(c,1),true)} Sarja ${n}</span>`).join('')}</div></div>
+ ${d.host?`<button class="primary" data-act="net-start">${remaining?'Aloita ja täydennä '+remaining+' paikkaa boteilla':'Aloita peli'}</button>`:'<div class="box mut">Odotetaan, että huoneen luoja aloittaa pelin.</div>'}
+ <button data-act="net-leave">${d.host?'Sulje odotushuone':'Poistu huoneesta'}</button>
+ <p id="online-error" class="danger" role="alert" hidden></p></div>`;
+}
+function netBarrierModal(b){
+ if(b.kind==='card'){
+  const c=CARDS[b.data.id],round=b.data.round;
+  return {netBarrier:b.id,ok:'Aloita kierros',html:()=>`<h2>Kierros ${round}</h2><div class="fcard" style="border-color:${c[0]==='P'?'#8a45ad':'#2675c9'}"><h2>${esc(c[1])}</h2><p>${esc(c[2])}</p></div>${round===2?'<p>Keltainen kirja avautuu.</p>':round===3?'<p>Violetti kirja avautuu.</p>':round===6?'<p>Jokaisen pussiin lisätään valkoinen 1.</p>':''}<p class="mut">Kierros alkaa, kun kaikki ovat valmiita.</p>`};
+ }
+ if(b.kind==='report')return {netBarrier:b.id,ok:'Jatka',html:()=>`<h2>${esc(b.data.title)}</h2>${b.data.lines.map(l=>`<p style="margin:4px 0">${withRuby(esc(l))}</p>`).join('')}<p class="mut">Kaikkien täytyy kuitata tulokset.</p>`};
+ if(b.kind==='exploded')return {netBarrier:b.id,ok:'Jatka',html:()=>`<h2>💥 ${esc(S.players[b.data.i].name)}, patasi räjähti!</h2>${b.data.chip?`<p>Viimeinen merkki: ${chipHtml(b.data.chip)}</p>`:''}`};
+ return {netBarrier:b.id,ok:'Jatka',html:()=>'<h2>Jatka peliä</h2>'};
+}
+function applyNet(d){
+ if(!net||!d||d.rev<=net.rev)return;
+ net.rev=d.rev;net.data=d;netStatus();
+ if(d.phase==='lobby'){lobbyHtml(d);return}
+ if(!d.state){netError(d.error||'Huoneen tila ei ole käytettävissä.');return}
+ const first=!S||!net.inGame;net.inGame=true;
+ const previous=pending,selected=buySel.map(x=>x.c+':'+x.v);
+ S=d.state;G=Game(S,{}); // vain näkymän laskurit, ei G.run()-kutsua selaimessa
+ if(first){view=d.you;allPots=false;potOrder=[];modal=null;blocking.length=0}
+ if(!S.players[view])view=d.you;
+ turn=d.turn?{id:d.turn.id,phase:d.turn.phase,fresh:d.turn.fresh||[],list:d.turn.list.map(e=>({...e,p:S.players[e.i]}))}:null;
+ pending=d.pending?{id:d.pending.id,p:S.players[d.pending.i],q:d.pending.q}:null;
+ if(pending&&pending.id===previous?.id&&pending.q.kind==='buy')buySel=pending.q.items.filter(x=>selected.includes(x.c+':'+x.v));
+ else buySel=[];
+ if(pending&&previous?.id!==pending.id)view=d.you;
+ let changed=false;
+ if(modal?.netBarrier&&(!d.barrier?.needsAck||modal.netBarrier!==d.barrier.id)){modal=null;changed=true}
+ if(d.barrier?.needsAck&&modal?.netBarrier!==d.barrier.id){modal=netBarrierModal(d.barrier);changed=true}
+ if(S.over&&!net.didEnd){net.didEnd=true;modal={big:true,ok:'Sulje',html:resultsHtml};changed=true}
+ if(d.error&&!net.didError){net.didError=true;modal={html:()=>`<h2>Palvelinvirhe</h2><p>${esc(d.error)}</p>`};changed=true}
+ render();if(changed||first)renderModal();
+}
+async function pollNet(n){
+ while(net===n&&n.alive){
+  try{
+   n.controller=new AbortController();
+   const data=await api('/api/rooms/'+n.session.code+'/state?after='+n.rev,{session:n.session,signal:n.controller.signal});
+   if(net!==n||!n.alive)return;applyNet(data);netStatus();
+  }catch(e){
+   if(net!==n||!n.alive)return;
+   if(e.status===401||e.status===404){stopNet(true);onlineMenu();netError(e.message);return}
+   netStatus('Yhteys katkesi – yhdistetään…');await sleepNet(1200);
+  }
+ }
+}
+function connectNet(session,snapshot=null){
+ stopNet();gen++;net={session,rev:-1,data:null,alive:true,sending:false,inGame:false,didEnd:false};
+ storeNet(session);try{sessionStorage.setItem(NET_ACTIVE,'1')}catch{}
+ $('#app').innerHTML='<div class="setup"><h1>Yhdistetään huoneeseen…</h1><p id="net-status" class="mut">Odota hetki.</p><button data-act="net-local">Valikko</button></div>';
+ if(snapshot)applyNet(snapshot);pollNet(net);
+}
+async function sendNet(op,body){
+ const n=net;if(!n||n.sending)return false;n.sending=true;
+ try{
+  const d=await api('/api/rooms/'+n.session.code+'/'+op,{session:n.session,body});
+  if(net!==n)return false;
+  if(op==='leave'){stopNet(true);onlineMenu();return true}
+  applyNet(d);return true;
+ }catch(e){
+  if(net===n)netError(e.message);return false;
+ }finally{if(net===n)n.sending=false}
+}
+function netAction(type,id,value){return sendNet('action',{type,id,value})}
+async function createOrJoin(which){
+ if(netBusy)return;netBusy=true;netError('');
+ try{
+  const name=$('#net-name').value.trim(),code=$('#net-code').value.trim().toUpperCase();
+  if(!name)throw new Error('Anna ensin nimesi.');
+  let url,body;
+  if(which==='net-join'){if(!/^[A-Z2-9]{6}$/.test(code))throw new Error('Anna kuusimerkkinen huonekoodi.');url='/api/rooms/'+code+'/join';body={name}}
+  else{url='/api/rooms';body={name,count:Number($('#net-count').value),side:$('#net-side').value,series:Object.fromEntries(['green','blue','red','yellow','purple'].map(c=>[c,Number($('#net-series-'+c).value)]))}}
+  const r=await api(url,{body});connectNet(r.session,r.snapshot);
+ }catch(e){netError(e.message)}finally{netBusy=false}
+}
+async function copyNet(text,fallback){
+ try{await navigator.clipboard.writeText(text);netStatus('Kopioitu!')}
+ catch{const input=$('#invite-link');if(input){input.focus();input.select()}netError(fallback)}
+}
+function netControls(d){
+ if(!d)return false;
+ switch(d.act){
+  case'net-menu':onlineMenu();return true;
+  case'net-local':stopNet();showSetup();return true;
+  case'net-create':case'net-join':createOrJoin(d.act);return true;
+  case'net-resume':{const s=storedNet();if(s)connectNet(s);return true}
+  case'net-start':if(net?.data?.host)sendNet('start',{fillBots:net.data.members.length<net.data.settings.count});return true;
+  case'net-leave':if(net)sendNet('leave',{});return true;
+  case'net-copy':if(net)copyNet($('#invite-link').value,'Kopioi kutsulinkki yllä olevasta kentästä.');return true;
+  case'net-copy-code':if(net)copyNet(net.session.code,'Huonekoodi: '+net.session.code);return true;
+ }
+ return false;
+}
+
+const invitation=new URLSearchParams(location.search).get('room');
+const previous=storedNet();let activeSession=false;try{activeSession=sessionStorage.getItem(NET_ACTIVE)==='1'}catch{}
+if(invitation){if(previous&&previous.code===invitation.toUpperCase())connectNet(previous);else onlineMenu(invitation.toUpperCase().slice(0,6))}
+else if(previous&&activeSession)connectNet(previous);
+else showSetup();
+</script>
+
+</body></html>
